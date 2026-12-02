@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, useCallback } from "react";
+import { ActionButton } from "./ActionButton";
 
 const commands = [
   { command: "bold", label: <b>B</b> },
@@ -322,86 +323,60 @@ function RichText({ textNode, richHtml = "", onCommit }) {
           zIndex: 1000,
         }}
       >
-        {commands.map(({ command, value, label }) => (
-          <button
+        {commands.map(({ command, value, label, store }) => (
+          <ActionButton
             key={`${command}-${value ?? "default"}`}
-            type="button"
+            store={store}
+            variant="textIcon"
             onMouseDown={(event) => {
               event.preventDefault();
               saveSelection();
             }}
             onClick={() => executeCommand(command, value)}
-            style={{
-              padding: "5px 10px",
-              cursor: "pointer",
-              background: "white",
-              border: "1px solid #ddd",
-              borderRadius: "4px",
-            }}
           >
             {label}
-          </button>
+          </ActionButton>
         ))}
 
-        <select
-          aria-label="Font family"
-          title="Font family"
+        <ActionButton
+          variant="textIcon"
           value={style.fontFamily}
           onMouseDown={saveSelection}
           onChange={(event) => applyFontFamily(event.target.value)}
-          style={{
-            maxWidth: "150px",
-            padding: "6px",
-            background: "white",
-            border: "1px solid #ddd",
-            borderRadius: "4px",
-            cursor: "pointer",
-          }}
         >
-          {fontFamilies.map((font) => (
-            <option key={font} value={font}>
-              {font}
-            </option>
-          ))}
-        </select>
+          <select style={{ border: "none" }}>
+            {fontFamilies.map((font) => (
+              <option key={font} value={font}>
+                {font}
+              </option>
+            ))}
+          </select>
+        </ActionButton>
 
-        <select
+        <ActionButton
+          variant="textIcon"
           aria-label="Font Size"
-          title="Font size"
           value={textConfig.fontSize}
           onMouseDown={saveSelection}
           onChange={handleFontSizeChange}
-          style={{
-            maxWidth: "150px",
-            padding: "6px",
-            background: "white",
-            border: "1px solid #ddd",
-            borderRadius: "4px",
-            cursor: "pointer",
-          }}
         >
-          {fontSizes.map((size) => (
-            <option key={size} value={size}>
-              {size}px
-            </option>
-          ))}
-        </select>
+          <select style={{ border: "none" }}>
+            {fontSizes.map((size) => (
+              <option key={size} value={size}>
+                {size}px
+              </option>
+            ))}
+          </select>
+        </ActionButton>
 
         <div style={{ position: "relative" }}>
-          <button
-            type="button"
+          <ActionButton
+            variant="textIcon"
             onMouseDown={(event) => {
               event.preventDefault();
               saveSelection();
             }}
             onClick={() => setShowColors((current) => !current)}
-            style={{
-              padding: "5px 10px",
-              cursor: "pointer",
-              background: "white",
-              border: "1px solid #ddd",
-              borderRadius: "4px",
-            }}
           >
             <span
               style={{
@@ -411,7 +386,7 @@ function RichText({ textNode, richHtml = "", onCommit }) {
             >
               A
             </span>
-          </button>
+          </ActionButton>
 
           {showColors && (
             <div
@@ -432,23 +407,13 @@ function RichText({ textNode, richHtml = "", onCommit }) {
               }}
             >
               {fontColors.map((color) => (
-                <button
+                <ActionButton
                   key={color}
-                  type="button"
-                  title={color}
+                  variant="fontColorIcon"
+                  selectedColor={selectedColor}
+                  color={color}
                   onMouseDown={(event) => event.preventDefault()}
                   onClick={() => applyTextColor(color)}
-                  style={{
-                    width: "26px",
-                    height: "26px",
-                    borderRadius: "50%",
-                    backgroundColor: color,
-                    border:
-                      selectedColor === color
-                        ? "2px solid #333"
-                        : "1px solid #ddd",
-                    cursor: "pointer",
-                  }}
                 />
               ))}
             </div>
