@@ -1,0 +1,3 @@
+-- AlterTable
+ALTER TABLE `product` ADD COLUMN `quantity` INTEGER NOT NULL DEFAULT 0,
+    ADD COLUMN `top_picks` BOOLEAN NOT NULL DEFAULT false;

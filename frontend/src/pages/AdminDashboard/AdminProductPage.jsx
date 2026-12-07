@@ -24,6 +24,17 @@ import TableRow from "@mui/material/TableRow";
 import TableCell from "@mui/material/TableCell";
 import Paper from "@mui/material/Paper";
 import { ToastContainer, toast } from "react-toastify";
+import RadioGroup from "@mui/material/RadioGroup";
+import FormLabel from "@mui/material/FormLabel";
+import FormControlLabel from "@mui/material/FormControlLabel";
+import Radio from "@mui/material/Radio";
+import DeleteIcon from "@mui/icons-material/Delete";
+import EditIcon from "@mui/icons-material/Edit";
+import IconButton from "@mui/material/IconButton";
+import Dialog from "@mui/material/Dialog";
+import DialogContent from "@mui/material/DialogContent";
+import DialogContentText from "@mui/material/DialogContentText";
+import DialogActions from "@mui/material/DialogActions";
 
 const style = {
   position: "absolute",
@@ -52,16 +63,10 @@ export default function AdminProductPage() {
   const [product, setProduct] = React.useState([]);
   const [page, setPage] = React.useState(0);
   const [rowsPerPage, setRowsPerPage] = React.useState(5);
+  const [value, setValue] = React.useState("Yes");
+  const [quantity, setQuantity] = React.useState(1);
   const [error, setError] = React.useState({});
-
-  const handleChangePage = (event, newPage) => {
-    setPage(newPage);
-  };
-
-  const handleChangeRowsPerPage = (event) => {
-    setRowsPerPage(+event.target.value);
-    setPage(0);
-  };
+  const [deleteTarget, setDeleteTarget] = React.useState(null);
 
   const handleOpen = async () => {
     try {
@@ -76,6 +81,19 @@ export default function AdminProductPage() {
   const handleClose = () => {
     setOpen(false);
     resetForm();
+  };
+
+  const handleRadioBtn = (event) => {
+    setValue(event.target.value);
+  };
+
+  const handleChangePage = (event, newPage) => {
+    setPage(newPage);
+  };
+
+  const handleChangeRowsPerPage = (event) => {
+    setRowsPerPage(+event.target.value);
+    setPage(0);
   };
 
   const selectedSize =
@@ -101,6 +119,21 @@ export default function AdminProductPage() {
     setPreview(URL.createObjectURL(selectedImage));
   };
 
+  const handleDeleteProduct = async (id) => {
+    try {
+      await axios.delete(`${API_URL}/deleteProduct/${id}`, {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      setProduct((items) => items.filter((item) => item.product_id !== id));
+      setDeleteTarget(null);
+      toast.success("Products deleted successfully!");
+    } catch (error) {
+      console.error("Failed to delete the product: ", error);
+      toast.error("Failed to delete the product. Please try again.");
+    }
+  };
+
   const validate = () => {
     const newErrors = {};
     const validNameRegex = /^[a-zA-Z ]+$/;
@@ -120,6 +153,10 @@ export default function AdminProductPage() {
       newErrors.image = "Please upload an product image";
     }
 
+    if (quantity === "" || Number(quantity) < 0) {
+      newErrors.quantity = "Please enter a valid quantity";
+    }
+
     setError(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -136,6 +173,8 @@ export default function AdminProductPage() {
       formData.append("product_name", productName);
       formData.append("product_size_id", selectedProductSize);
       formData.append("image", image);
+      formData.append("quantity", quantity);
+      formData.append("top_picks", value === "Yes" ? true : false);
 
       const response = await axios.post(`${API_URL}/addProduct`, formData, {
         headers: { Authorization: `Bearer ${token}` },
@@ -161,6 +200,9 @@ export default function AdminProductPage() {
     setSelectedProductSize("");
     setImage(null);
     setPreview("");
+    setQuantity(1);
+    setValue("Yes");
+    setError({});
   };
 
   React.useEffect(() => {
@@ -368,6 +410,71 @@ export default function AdminProductPage() {
                       />
                     </Box>
                   </Box>
+                  <Box
+                    sx={{ gap: 1, display: "flex", flexDirection: "column" }}
+                  >
+                    <Typography>Quantity</Typography>
+
+                    <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                      <TextField
+                        type="number"
+                        size="small"
+                        value={quantity}
+                        onChange={(e) => {
+                          const value = e.target.value;
+
+                          if (value === "") {
+                            setQuantity("");
+                          } else {
+                            setQuantity(Math.max(0, Number(value)));
+                          }
+                        }}
+                        inputProps={{ min: 0 }}
+                        sx={{ width: 120, p: 0.5 }}
+                      />
+                      {error.quantity && (
+                        <p style={{ color: "red", fontSize: "14px" }}>
+                          {error.quantity}
+                        </p>
+                      )}
+                    </Box>
+                  </Box>
+
+                  <Box
+                    sx={{
+                      display: "flex",
+                      gap: 4,
+                      justifyContent: "space-between",
+                    }}
+                  >
+                    <FormLabel sx={{ color: "black", mt: 1 }}>
+                      {" "}
+                      Top Picks{" "}
+                    </FormLabel>
+                    <RadioGroup
+                      row
+                      value={value}
+                      onChange={handleRadioBtn}
+                      sx={{
+                        display: "flex",
+                        gap: 4,
+                        justifyContent: "space-between",
+                        mr: 2,
+                      }}
+                    >
+                      <FormControlLabel
+                        value="Yes"
+                        control={<Radio />}
+                        label="Yes"
+                      />
+                      <FormControlLabel
+                        value="No"
+                        control={<Radio />}
+                        label="No"
+                      />
+                    </RadioGroup>
+                  </Box>
+
                   <Button
                     type="submit"
                     variant="contained"
@@ -425,6 +532,8 @@ export default function AdminProductPage() {
                   <TableCell>ID</TableCell>
                   <TableCell>Size</TableCell>
                   <TableCell>Price</TableCell>
+                  <TableCell>Quantity</TableCell>
+                  <TableCell>Top Picks</TableCell>
                   <TableCell>Actions</TableCell>
                 </TableRow>
               </TableHead>
@@ -440,6 +549,44 @@ export default function AdminProductPage() {
                       </TableCell>
                       <TableCell>
                         {product.product_size?.size_price ?? "-"}
+                      </TableCell>
+                      <TableCell>{product.quantity}</TableCell>
+                      <TableCell>{product.top_picks ? "Yes" : "No"}</TableCell>
+                      <TableCell sx={{ alignItems: "center" }}>
+                        <IconButton
+                          size="large"
+                          onClick={() => setDeleteTarget(product)}
+                        >
+                          {<DeleteIcon sx={{ color: "black" }} />}
+                        </IconButton>
+                        <Dialog
+                          open={deleteTarget !== null}
+                          keepMounted
+                          onClose={() => setDeleteTarget(null)}
+                        >
+                          <DialogContent>
+                            <DialogContentText>
+                              Are you sure you want to delete this product? This
+                              action cannot be undone.
+                            </DialogContentText>
+                          </DialogContent>
+                          <DialogActions>
+                            <Button onClick={() => setDeleteTarget(null)}>
+                              No
+                            </Button>
+                            <Button
+                              onClick={() =>
+                                handleDeleteProduct(deleteTarget.product_id)
+                              }
+                            >
+                              Yes
+                            </Button>
+                          </DialogActions>
+                        </Dialog>
+
+                        <IconButton size="large">
+                          {<EditIcon sx={{ color: "black" }} />}
+                        </IconButton>
                       </TableCell>
                     </TableRow>
                   ))}

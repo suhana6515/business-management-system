@@ -28,13 +28,15 @@ function ProductPage() {
       <div className="product-container">
         <h4>POPULAR STICKERS</h4>
         <div className="product-grid">
-          {product.map((prod) => (
-            <ProductCard
-              key={prod.product_id}
-              image={`${API_URL}${prod.image_url}`}
-              name={prod.product_name}
-            />
-          ))}
+          {product
+            .filter((prod) => prod.top_picks === true)
+            .map((prod) => (
+              <ProductCard
+                key={prod.product_id}
+                image={`${API_URL}${prod.image_url}`}
+                name={prod.product_name}
+              />
+            ))}
         </div>
       </div>
     </div>

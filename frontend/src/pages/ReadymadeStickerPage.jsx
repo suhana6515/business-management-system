@@ -10,7 +10,7 @@ function ReadymadeStickerPage() {
     async function fetchProduct(_req, res) {
       try {
         const response = await axios.get(`${API_URL}/products`);
-        const data = response.data;
+        const data = response.data.filter((prod) => prod.top_picks === false);
         setProduct(data);
       } catch (error) {
         console.error("Failed to fetch products:", error);
@@ -18,6 +18,8 @@ function ReadymadeStickerPage() {
       }
     }
     fetchProduct();
+    const interval = setInterval(fetchProduct, 3000);
+    return () => clearInterval(interval);
   }, []);
   return (
     <>
@@ -25,7 +27,11 @@ function ReadymadeStickerPage() {
         <h4>Discover more designs</h4>
         <div className="readymade-sticker-grid">
           {product.map((prod) => (
-            <ProductCard key={prod.id} name={prod.name} image={prod.image} />
+            <ProductCard
+              key={prod.product_id}
+              name={prod.product_name}
+              image={`${API_URL}${prod.image_url}`}
+            />
           ))}
         </div>
       </div>
