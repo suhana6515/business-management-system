@@ -36,12 +36,9 @@ const ShapeModel = types.model("ShapeModel", {
   type: types.enumeration([
     "rect",
     "circle",
-    "ellipse",
     "triangle",
     "star",
-    "pentagon",
     "line",
-    "dashed-line",
     "dotted-line",
     "arrow",
   ]),
@@ -101,12 +98,11 @@ const EditorStore = types
       types.enumeration([
         "rect",
         "circle",
-        "ellipse",
         "triangle",
         "star",
-        "pentagon",
+
         "line",
-        "dashed-line",
+
         "dotted-line",
         "arrow",
       ]),
