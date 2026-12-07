@@ -203,6 +203,84 @@ body {
 
 }
 
+/*Admin Login Page CSS*/
+
+.admin-login-container {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: #f8f9f8;
+  
+}
+
+.login-form {
+  width: 100%;
+  max-width: 400px;
+  padding: 35px;
+  background-color: #fff;
+  border-radius: 10px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+}
+
+.form-row {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.form-row label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #444;
+  letter-spacing: 0.5px;
+  margin-top: 10px;
+  text-align: left;
+}
+
+.form-input {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font-size: 14px;
+  outline: none;
+  box-sizing: border-box;
+  transition: border-color 0.2s ease;
+}
+
+.form-input:focus {
+  border-color: #246b50;
+}
+
+.form-input::placeholder {
+  color: #aaa;
+}
+
+.form-actions {
+  margin-top: 25px;
+}
+
+.form-submit {
+  width: 100%;
+  padding: 12px;
+  background-color: #989a99;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  
+}
+
+.form-submit:hover {
+  background-color: #646665;
+}
+
+ 
+
 
 
 

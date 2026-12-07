@@ -1,25 +1,59 @@
 import "./App.css";
-import { Routes, Route, BrowserRouter } from "react-router-dom";
+import {
+  Routes,
+  Route,
+  BrowserRouter,
+  useLocation,
+  Navigate,
+} from "react-router-dom";
 import NavBar from "./components/NavBar";
 import ProductPage from "./pages/ProductPage";
 import ReadymadeStickerPage from "./pages/ReadymadeStickerPage";
 import CustomStickerPage from "./pages/CustomStickerPage";
+import AdminLoginPage from "./pages/AdminDashboard/AdminLoginPage";
+import AdminDashboardPage from "./pages/AdminDashboard/AdminDashboardPage";
+import AdminProductPage from "./pages/AdminDashboard/AdminProductPage";
+import { useAuth } from "./context/AuthContext";
+
+const AppContent = () => {
+  const { isLoggedIn } = useAuth();
+  const location = useLocation();
+  const hideNavBarRoutes = [
+    "/admin/login",
+    "/admin/dashboard",
+    "/admin/product",
+  ];
+  const showNavBar = !hideNavBarRoutes.includes(location.pathname);
+  return (
+    <>
+      {showNavBar && <NavBar />}
+      <Routes>
+        <Route path="/" element={<ProductPage />} />
+        <Route path="/readymade-stickers" element={<ReadymadeStickerPage />} />
+        <Route path="/custom-stickers" element={<CustomStickerPage />} />
+        <Route path="/admin/login" element={<AdminLoginPage />} />
+        <Route
+          path="/admin/dashboard"
+          element={
+            isLoggedIn ? <AdminDashboardPage /> : <Navigate to="/admin/login" />
+          }
+        />
+        <Route
+          path="/admin/product"
+          element={
+            isLoggedIn ? <AdminProductPage /> : <Navigate to="/admin/login" />
+          }
+        />
+      </Routes>
+    </>
+  );
+};
 
 function App() {
   return (
-    <>
-      <BrowserRouter>
-        <NavBar />
-        <Routes>
-          <Route path="/" element={<ProductPage />} />
-          <Route
-            path="/readymade-stickers"
-            element={<ReadymadeStickerPage />}
-          />
-          <Route path="/custom-stickers" element={<CustomStickerPage />} />
-        </Routes>
-      </BrowserRouter>
-    </>
+    <BrowserRouter>
+      <AppContent />
+    </BrowserRouter>
   );
 }
 

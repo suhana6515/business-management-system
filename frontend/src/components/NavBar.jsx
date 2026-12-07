@@ -17,7 +17,12 @@ function NavBar() {
       </span>
       <form className="search-form">
         <MdSearch className="search-icon" />
-        <input type="text" placeholder="Search" className="search-input" />
+        <input
+          id="search-bar"
+          type="text"
+          placeholder="Search"
+          className="search-input"
+        />
       </form>
     </div>
   );

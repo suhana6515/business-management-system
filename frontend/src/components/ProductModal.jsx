@@ -1,46 +1,27 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { MdClose } from "react-icons/md";
 import axios from "axios";
 import { API_URL } from "../api";
-//import getProductSize from "../../../backend/controller/productSizeController";
 
 function ProductModal() {
-  /*const sizeOptions = [
-    {
-      id: 1,
-      size: "1 inch",
-      price: 350,
-    },
-    {
-      id: 2,
-      size: "1.5 inch",
-      price: 600,
-    },
-    {
-      id: 3,
-      size: "1*3 inch",
-      price: 500,
-    },
-    {
-      id: 4,
-      size: "4*1.5 inch",
-      price: 500,
-    },
-  ];*/
-
   const [productSizes, setProductSizes] = useState([]);
   const [selectedSizeId, setSelectedSizeId] = useState(null);
   const [openModal, setOpenModal] = useState(false);
-
-  //const [size, setSize] = useState();
 
   const [quantity, setQuantity] = useState(1);
   const minimumQuantity = 1;
   const maximumQuantity = 20;
 
-  function handleOpenModal() {
+  const handleOpenModal = async () => {
+    try {
+      const response = await axios.get(`${API_URL}/productSize`);
+      console.log("Product Sizes:", response);
+      setProductSizes(response.data);
+    } catch (error) {
+      console.error(error);
+    }
     setOpenModal(true);
-  }
+  };
 
   const handleSizeChange = (event) => {
     setSelectedSizeId(Number(event.target.value));
@@ -75,19 +56,6 @@ function ProductModal() {
   const totalPrice = selectedSize
     ? Number(selectedSize.size_price) * quantity
     : 0;
-
-  useEffect(() => {
-    async function fetchProductSize() {
-      try {
-        const response = await axios.get(`${API_URL}/productsize`);
-        console.log("Product Sizes:", response);
-        setProductSizes(response.data);
-      } catch (error) {
-        console.error(error);
-      }
-    }
-    fetchProductSize();
-  }, []);
 
   return (
     <>

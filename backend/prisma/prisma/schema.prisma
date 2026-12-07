@@ -48,3 +48,9 @@ model Order{
   product_id Int
 }
 
+model Admin {
+  admin_id Int @id @default(autoincrement())
+  email String @unique
+  password String
+}
+
