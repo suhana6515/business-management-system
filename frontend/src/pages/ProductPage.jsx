@@ -10,13 +10,14 @@ function ProductPage() {
     async function fetchProduct() {
       try {
         const response = await axios.get(`${API_URL}/products`);
-        const data = response.data;
-        setProduct(data);
+        setProduct(response.data);
       } catch (error) {
         console.error("Failed to fetch products:", error);
       }
     }
     fetchProduct();
+    const interval = setInterval(fetchProduct, 3000);
+    return () => clearInterval(interval);
   }, []);
 
   return (
