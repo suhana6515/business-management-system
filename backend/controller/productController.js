@@ -63,3 +63,33 @@ export const deleteProduct = async (req, res) => {
     return res.status(400).json({ success: false, message: error.message });
   }
 };
+
+export const updateProduct = async (req, res) => {
+  try {
+    const { product_name, product_size_id, quantity, top_picks } = req.body;
+    const data = {
+      product_name,
+      product_size_id: Number(product_size_id),
+      quantity: Number(quantity),
+      top_picks: top_picks === "true",
+    };
+    if (req.file) {
+      data.image_url = `/uploads/${req.file.filename}`;
+    }
+    const updatedProduct = await prisma.product.update({
+      where: { product_id: Number(req.params.id) },
+      data,
+      include: {
+        category: true,
+        product_size: true,
+      },
+    });
+    return res.status(200).json({
+      success: true,
+      message: "Product Updated Successfully",
+      product: updatedProduct,
+    });
+  } catch (error) {
+    return res.status(400).json({ success: false, message: error.message });
+  }
+};

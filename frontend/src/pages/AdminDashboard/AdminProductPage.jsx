@@ -67,14 +67,9 @@ export default function AdminProductPage() {
   const [quantity, setQuantity] = React.useState(1);
   const [error, setError] = React.useState({});
   const [deleteTarget, setDeleteTarget] = React.useState(null);
+  const [editingProduct, setEditingProduct] = React.useState(null);
 
   const handleOpen = async () => {
-    try {
-      const response = await axios.get(`${API_URL}/productSize`);
-      setProductSize(response.data);
-    } catch (error) {
-      console.error(error);
-    }
     setOpen(true);
   };
 
@@ -127,11 +122,23 @@ export default function AdminProductPage() {
       });
       setProduct((items) => items.filter((item) => item.product_id !== id));
       setDeleteTarget(null);
-      toast.success("Products deleted successfully!");
+      toast.success("The product is deleted successfully!");
     } catch (error) {
       console.error("Failed to delete the product: ", error);
       toast.error("Failed to delete the product. Please try again.");
     }
+  };
+
+  const handleEditProduct = async (product) => {
+    setEditingProduct(product.product_id);
+    setProductName(product.product_name);
+    setSelectedProductSize(product.product_size_id);
+    setImage(null);
+    setPreview(`${API_URL}${product.image_url}`);
+    setQuantity(product.quantity);
+    setValue(product.top_picks ? "Yes" : "No");
+    setError({});
+    setOpen(true);
   };
 
   const validate = () => {
@@ -149,7 +156,7 @@ export default function AdminProductPage() {
       newErrors.selectedProductSize = "Please select a size";
     }
 
-    if (!image) {
+    if (!image && !preview) {
       newErrors.image = "Please upload an product image";
     }
 
@@ -172,15 +179,32 @@ export default function AdminProductPage() {
       const formData = new FormData();
       formData.append("product_name", productName);
       formData.append("product_size_id", selectedProductSize);
-      formData.append("image", image);
       formData.append("quantity", quantity);
       formData.append("top_picks", value === "Yes" ? true : false);
 
-      const response = await axios.post(`${API_URL}/addProduct`, formData, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      if (image) {
+        formData.append("image", image);
+      }
 
-      setProduct((prod) => [...prod, response.data.product]);
+      const config = { headers: { Authorization: `Bearer ${token}` } };
+
+      const response = editingProduct
+        ? await axios.put(
+            `${API_URL}/updateProduct/${editingProduct}`,
+            formData,
+            config,
+          )
+        : await axios.post(`${API_URL}/addProduct`, formData, config);
+
+      const savedProduct = response.data.product;
+
+      setProduct((prod) =>
+        editingProduct
+          ? prod.map((item) =>
+              item.product_id === savedProduct.product_id ? savedProduct : item,
+            )
+          : [...prod, savedProduct],
+      );
 
       notify();
       handleClose();
@@ -196,6 +220,7 @@ export default function AdminProductPage() {
   };
 
   const resetForm = () => {
+    setEditingProduct(null);
     setProductName("");
     setSelectedProductSize("");
     setImage(null);
@@ -208,8 +233,12 @@ export default function AdminProductPage() {
   React.useEffect(() => {
     async function fetchProduct() {
       try {
-        const response = await axios.get(`${API_URL}/products`);
-        setProduct(response.data);
+        const [productResponse, sizeResponse] = await Promise.all([
+          await axios.get(`${API_URL}/products`),
+          await axios.get(`${API_URL}/productSize`),
+        ]);
+        setProduct(productResponse.data);
+        setProductSize(sizeResponse.data);
       } catch (error) {
         console.error(error);
       }
@@ -270,7 +299,7 @@ export default function AdminProductPage() {
                     mb: 3,
                   }}
                 >
-                  New Item
+                  {editingProduct ? "Update Item" : "New Item"}
                 </Typography>
                 <Box
                   component="form"
@@ -406,7 +435,7 @@ export default function AdminProductPage() {
                         variant="outlined"
                         fullWidth
                         size="small"
-                        InputProps={{ readonly: true }}
+                        inputprops={{ readonly: true }}
                       />
                     </Box>
                   </Box>
@@ -429,7 +458,7 @@ export default function AdminProductPage() {
                             setQuantity(Math.max(0, Number(value)));
                           }
                         }}
-                        inputProps={{ min: 0 }}
+                        inputprops={{ min: 0 }}
                         sx={{ width: 120, p: 0.5 }}
                       />
                       {error.quantity && (
@@ -488,7 +517,7 @@ export default function AdminProductPage() {
                       mt: 4,
                     }}
                   >
-                    Add Item
+                    {editingProduct ? "Save Item" : "Add Item"}
                   </Button>
                 </Box>
               </Box>
@@ -584,7 +613,10 @@ export default function AdminProductPage() {
                           </DialogActions>
                         </Dialog>
 
-                        <IconButton size="large">
+                        <IconButton
+                          size="large"
+                          onClick={() => handleEditProduct(product)}
+                        >
                           {<EditIcon sx={{ color: "black" }} />}
                         </IconButton>
                       </TableCell>
