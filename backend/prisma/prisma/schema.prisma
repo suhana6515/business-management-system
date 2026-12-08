@@ -8,16 +8,21 @@ datasource db {
   url = env("DATABASE_URL")
 }
 
+enum PaymentStatus{
+  Pending
+  Completed
+}
+
 model Category{
   category_id Int @id@default(autoincrement())
-  category_name String
+  category_name String @unique @db.VarChar(50)
 
   product Product[]
 }
 
 model Product{
   product_id Int @id@default(autoincrement())
-  product_name String
+  product_name String @db.VarChar(50)
   image_url String @db.VarChar(512)
   quantity Int @default(0)
   top_picks Boolean @default(false) 
@@ -33,18 +38,21 @@ model Product{
 
 model Product_Size{
   product_size_id Int @id@default(autoincrement())
-  size_name String
+  size_name String @db.VarChar(20)
   size_price Int
 
   product Product[]
 }
 
 model Order{
-  order_id Int @id@default(autoincrement())
+  order_id Int @id @default(autoincrement())
+  order_code String @unique @db.VarChar(20)
+  customer_name String @db.VarChar(50)
+  customer_number String @db.VarChar(20)
   quantity Int
-  total_amount Int
-  order_status String
-  created_At DateTime
+  total_amount Decimal @db.Decimal(10,2)
+  payment_status PaymentStatus @default(Pending)
+  created_at DateTime @default(now())
 
   product Product @relation(fields: [product_id], references: [product_id])
   product_id Int
@@ -52,7 +60,7 @@ model Order{
 
 model Admin {
   admin_id Int @id @default(autoincrement())
-  email String @unique
+  email String @unique @db.VarChar(50)
   password String
 }
 
