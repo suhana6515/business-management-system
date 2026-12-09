@@ -3,10 +3,9 @@ import { MdClose } from "react-icons/md";
 import axios from "axios";
 import { API_URL } from "../api";
 
-function ProductModal() {
+function ProductModal({ openModal, setOpenModal, onPurchase }) {
   const [productSizes, setProductSizes] = useState([]);
   const [selectedSizeId, setSelectedSizeId] = useState(null);
-  const [openModal, setOpenModal] = useState(false);
 
   const [quantity, setQuantity] = useState(1);
   const minimumQuantity = 1;
@@ -53,6 +52,7 @@ function ProductModal() {
   const selectedSize = productSizes.find(
     (option) => option.product_size_id === selectedSizeId,
   );
+
   const totalPrice = selectedSize
     ? Number(selectedSize.size_price) * quantity
     : 0;
@@ -100,7 +100,13 @@ function ProductModal() {
             </div>
             <div className="total-price">Estimated Price:{totalPrice}</div>
 
-            <button className="close-modal-button">Purchase</button>
+            <button
+              className="close-modal-button"
+              onClick={onPurchase}
+              disabled={!selectedSize || !quantity}
+            >
+              Purchase
+            </button>
           </div>
         </>
       ) : null}
