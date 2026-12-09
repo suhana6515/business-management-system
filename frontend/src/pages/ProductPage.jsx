@@ -35,6 +35,7 @@ function ProductPage() {
                 key={prod.product_id}
                 image={`${API_URL}${prod.image_url}`}
                 name={prod.product_name}
+                productId={prod.product_id}
               />
             ))}
         </div>

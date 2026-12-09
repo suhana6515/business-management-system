@@ -50,9 +50,10 @@ model Order{
   customer_name String @db.VarChar(50)
   customer_number String @db.VarChar(20)
   quantity Int
-  total_amount Decimal @db.Decimal(10,2)
+  total_amount Int
   payment_status PaymentStatus @default(Pending)
   created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
 
   product Product @relation(fields: [product_id], references: [product_id])
   product_id Int
@@ -64,3 +65,4 @@ model Admin {
   password String
 }
 
+ 

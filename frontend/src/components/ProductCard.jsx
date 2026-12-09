@@ -2,11 +2,13 @@ import { useState } from "react";
 import ProductModal from "../components/ProductModal";
 import CustomerInfoModal from "./CustomerInfoModal";
 
-function ProductCard({ image, name }) {
+function ProductCard({ image, name, productId }) {
   const [openModal, setOpenModal] = useState(false);
   const [openCustomerModal, setOpenCustomerModal] = useState(false);
+  const [orderDetails, setOrderDetails] = useState({});
 
-  const handlePurchaseClick = () => {
+  const handlePurchaseClick = (details) => {
+    setOrderDetails(details);
     setOpenModal(false);
     setOpenCustomerModal(true);
   };
@@ -24,6 +26,8 @@ function ProductCard({ image, name }) {
           <CustomerInfoModal
             openCustomerModal={openCustomerModal}
             setOpenCustomerModal={setOpenCustomerModal}
+            productId={productId}
+            orderDetails={orderDetails}
           />
         )}
       </div>

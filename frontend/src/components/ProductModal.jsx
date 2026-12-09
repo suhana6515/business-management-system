@@ -102,7 +102,12 @@ function ProductModal({ openModal, setOpenModal, onPurchase }) {
 
             <button
               className="close-modal-button"
-              onClick={onPurchase}
+              onClick={() =>
+                onPurchase({
+                  product_size_id: selectedSizeId,
+                  quantity: Number(quantity),
+                })
+              }
               disabled={!selectedSize || !quantity}
             >
               Purchase

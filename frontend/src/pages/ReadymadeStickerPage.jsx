@@ -31,6 +31,7 @@ function ReadymadeStickerPage() {
               key={prod.product_id}
               name={prod.product_name}
               image={`${API_URL}${prod.image_url}`}
+              productId={prod.product_id}
             />
           ))}
         </div>

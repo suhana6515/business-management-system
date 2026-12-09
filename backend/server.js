@@ -1,6 +1,7 @@
 import express from "express";
 import productRoutes from "./routes/productRoutes.js";
 import authRoutes from "./routes/authRoutes.js";
+import orderRoutes from "./routes/orderRoutes.js";
 import cors from "cors";
 
 const app = express();
@@ -14,6 +15,7 @@ app.get("/", (_req, res) => {
 app.use("/uploads", express.static("uploads"));
 app.use(productRoutes);
 app.use(authRoutes);
+app.use(orderRoutes);
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
