@@ -7,7 +7,6 @@ import CardContent from "@mui/material/CardContent";
 import Typography from "@mui/material/Typography";
 import AdminSidebar from "./AdminSidebar";
 import TablePagination from "@mui/material/TablePagination";
-import Chip from "@mui/material/Chip";
 import TableCell from "@mui/material/TableCell";
 import TableRow from "@mui/material/TableRow";
 import TableBody from "@mui/material/TableBody";
@@ -15,6 +14,10 @@ import TableHead from "@mui/material/TableHead";
 import TableContainer from "@mui/material/TableContainer";
 import Paper from "@mui/material/Paper";
 import Table from "@mui/material/Table";
+import { API_URL } from "../../api";
+import axios from "axios";
+import IconButton from "@mui/material/IconButton";
+import EditIcon from "@mui/icons-material/Edit";
 
 const cards = [
   {
@@ -34,49 +37,11 @@ const cards = [
   },
 ];
 
-const columns = [
-  { id: "product", label: "Product", minWidth: 180 },
-  { id: "orderId", label: "Order ID", minWidth: 120 },
-  { id: "name", label: "Name", minWidth: 150 },
-  { id: "payment", label: "Payment", minWidth: 120 },
-  { id: "fulfillment", label: "Fulfillment", minWidth: 140 },
-];
-
-const rows = [
-  {
-    orderId: "#ORD001",
-    product: "Floral Sticker",
-    name: "John Doe",
-    payment: "Paid",
-    fulfillment: "Fulfilled",
-  },
-  {
-    orderId: "#ORD002",
-    product: "Custom Sticker",
-    name: "Jane Smith",
-    payment: "Pending",
-    fulfillment: "Unfulfilled",
-  },
-  {
-    orderId: "#ORD003",
-    product: "Name Tag",
-    name: "Alex Johnson",
-    payment: "Paid",
-    fulfillment: "Processing",
-  },
-  {
-    orderId: "#ORD004",
-    product: "Logo Sticker",
-    name: "Sarah Wilson",
-    payment: "Paid",
-    fulfillment: "Fulfilled",
-  },
-];
-
 export default function AdminDashboardPage() {
   const [selectedCard, setSelectedCard] = React.useState(0);
   const [page, setPage] = React.useState(0);
   const [rowsPerPage, setRowsPerPage] = React.useState(5);
+  const [order, setOrder] = React.useState([]);
   const handleChangePage = (event, newPage) => {
     setPage(newPage);
   };
@@ -86,20 +51,17 @@ export default function AdminDashboardPage() {
     setPage(0);
   };
 
-  const getStatusColor = (status) => {
-    switch (status) {
-      case "Paid":
-      case "Fulfilled":
-        return "success";
-      case "Pending":
-      case "Processing":
-        return "warning";
-      case "Unfulfilled":
-        return "error";
-      default:
-        return "default";
+  React.useEffect(() => {
+    async function fetchOrder() {
+      try {
+        const response = await axios.get(`${API_URL}/getOrder`);
+        setOrder(response.data.order);
+      } catch (error) {
+        console.error("Failed to fetch orders: ", error);
+      }
     }
-  };
+    fetchOrder();
+  }, []);
 
   return (
     <>
@@ -185,84 +147,38 @@ export default function AdminDashboardPage() {
           <TableContainer sx={{ overflowX: "auto" }}>
             <Table sx={{ minWidth: 650 }}>
               <TableHead>
-                <TableRow sx={{ backgroundColor: "#f8f9fa" }}>
-                  {columns.map((column) => (
-                    <TableCell
-                      key={column.id}
-                      sx={{
-                        minWidth: column.minWidth,
-                        py: 2,
-                        fontSize: "13px",
-                        fontWeight: 600,
-                        color: "#555",
-                        backgroundColor: "#f8f9fa",
-                        borderTop: "1px solid #eee",
-                      }}
-                    >
-                      {column.label}
-                    </TableCell>
-                  ))}
+                <TableRow>
+                  <TableCell>Order Id</TableCell>
+                  <TableCell>Product</TableCell>
+                  <TableCell>Customer Name</TableCell>
+                  <TableCell>Phone Number</TableCell>
+                  <TableCell>Quantity</TableCell>
+                  <TableCell>Total Amount</TableCell>
+                  <TableCell>Payment Status</TableCell>
+                  <TableCell>Created Date</TableCell>
+                  <TableCell>Updated Date</TableCell>
+                  <TableCell>Actions</TableCell>
                 </TableRow>
               </TableHead>
-
               <TableBody>
-                {rows
+                {order
                   .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
-                  .map((row) => (
-                    <TableRow
-                      hover
-                      key={row.orderId}
-                      sx={{
-                        "&:hover": {
-                          backgroundColor: "#fafafa",
-                        },
-                        "&:last-child td": {
-                          borderBottom: 0,
-                        },
-                      }}
-                    >
-                      {columns.map((column) => {
-                        const value = row[column.id];
-
-                        return (
-                          <TableCell
-                            key={column.id}
-                            sx={{
-                              py: 2,
-                              fontSize: "14px",
-                              color: "#444",
-                            }}
-                          >
-                            {column.id === "payment" ||
-                            column.id === "fulfillment" ? (
-                              <Chip
-                                label={value}
-                                size="small"
-                                color={getStatusColor(value)}
-                                variant="outlined"
-                                sx={{
-                                  fontSize: "12px",
-                                  fontWeight: 500,
-                                  borderRadius: "6px",
-                                }}
-                              />
-                            ) : column.id === "orderId" ? (
-                              <Typography
-                                component="span"
-                                sx={{
-                                  fontSize: "13px",
-                                  fontWeight: 600,
-                                  color: "#555",
-                                }}
-                              >
-                                {value}
-                              </Typography>
-                            ) : (
-                              value
-                            )}
-                          </TableCell>
-                        );
-                      })}
+                  .map((order) => (
+                    <TableRow key={order.order_id}>
+                      <TableCell>{order.order_code}</TableCell>
+                      <TableCell>{order.product?.product_id}</TableCell>
+                      <TableCell>{order.customer_name}</TableCell>
+                      <TableCell>{order.customer_number}</TableCell>
+                      <TableCell>{order.quantity}</TableCell>
+                      <TableCell>{order.total_amount}</TableCell>
+                      <TableCell>{order.payment_status}</TableCell>
+                      <TableCell>{order.created_at}</TableCell>
+                      <TableCell>{order.updated_at}</TableCell>
+                      <TableCell sx={{ alignItems: "center" }}>
+                        <IconButton size="large">
+                          {<EditIcon sx={{ color: "black" }} />}
+                        </IconButton>
+                      </TableCell>
                     </TableRow>
                   ))}
               </TableBody>
@@ -272,7 +188,7 @@ export default function AdminDashboardPage() {
           <TablePagination
             rowsPerPageOptions={[5, 10, 25]}
             component="div"
-            count={rows.length}
+            count={order.length}
             rowsPerPage={rowsPerPage}
             page={page}
             onPageChange={handleChangePage}

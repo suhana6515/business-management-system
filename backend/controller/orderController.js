@@ -57,3 +57,16 @@ export const createOrder = async (req, res) => {
     return res.status(400).json({ success: false, message: error.message });
   }
 };
+
+export const getOrder = async (req, res) => {
+  try {
+    const order = await prisma.order.findMany({
+      include: { product: true },
+      orderBy: { created_at: "desc" },
+    });
+    res.status(200).json({ success: true, order });
+  } catch (error) {
+    console.error("Faile to fetch orders: ", error);
+    res.status(500).json({ success: false, message: "Failed to fetch orders" });
+  }
+};
