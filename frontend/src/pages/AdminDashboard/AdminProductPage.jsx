@@ -23,7 +23,7 @@ import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
 import TableCell from "@mui/material/TableCell";
 import Paper from "@mui/material/Paper";
-import { ToastContainer, toast } from "react-toastify";
+import { toast } from "react-toastify";
 import RadioGroup from "@mui/material/RadioGroup";
 import FormLabel from "@mui/material/FormLabel";
 import FormControlLabel from "@mui/material/FormControlLabel";
@@ -523,7 +523,6 @@ export default function AdminProductPage() {
               </Box>
             </Fade>
           </Modal>
-          <ToastContainer />
         </Box>
       </div>
       <Box

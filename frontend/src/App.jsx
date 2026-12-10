@@ -14,6 +14,7 @@ import AdminLoginPage from "./pages/AdminDashboard/AdminLoginPage";
 import AdminDashboardPage from "./pages/AdminDashboard/AdminDashboardPage";
 import AdminProductPage from "./pages/AdminDashboard/AdminProductPage";
 import { useAuth } from "./context/AuthContext";
+import { ToastContainer } from "react-toastify";
 
 const AppContent = () => {
   const { isLoggedIn } = useAuth();
@@ -53,6 +54,7 @@ function App() {
   return (
     <BrowserRouter>
       <AppContent />
+      <ToastContainer />
     </BrowserRouter>
   );
 }

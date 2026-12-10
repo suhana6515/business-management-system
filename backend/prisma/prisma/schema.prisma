@@ -42,6 +42,7 @@ model Product_Size{
   size_price Int
 
   product Product[]
+  order Order[]
 }
 
 model Order{
@@ -57,6 +58,9 @@ model Order{
 
   product Product @relation(fields: [product_id], references: [product_id])
   product_id Int
+
+  product_size Product_Size @relation(fields: [product_size_id], references: [product_size_id])
+  product_size_id Int
 }
 
 model Admin {

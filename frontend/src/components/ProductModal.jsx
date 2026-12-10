@@ -2,12 +2,33 @@ import { useState } from "react";
 import { MdClose } from "react-icons/md";
 import axios from "axios";
 import { API_URL } from "../api";
+import { useEffect } from "react";
+import Box from "@mui/material/Box";
+import FormControl from "@mui/material/FormControl";
+import InputLabel from "@mui/material/InputLabel";
+import Select from "@mui/material/Select";
+import MenuItem from "@mui/material/MenuItem";
 
-function ProductModal({ openModal, setOpenModal, onPurchase }) {
+function ProductModal({
+  openModal,
+  setOpenModal,
+  onPurchase,
+  order,
+  onClose,
+  onSave,
+}) {
   const [productSizes, setProductSizes] = useState([]);
-  const [selectedSizeId, setSelectedSizeId] = useState(null);
+  const [selectedSizeId, setSelectedSizeId] = useState(
+    () => order?.product_size_id || null,
+  );
+  const [quantity, setQuantity] = useState(() => order?.quantity || 1);
+  const [paymentStatus, setPaymentStatus] = useState(
+    () => order?.payment_status ?? "Pending",
+  );
 
-  const [quantity, setQuantity] = useState(1);
+  const isEditMode = Boolean(order);
+  const isVisible = isEditMode || openModal;
+
   const minimumQuantity = 1;
   const maximumQuantity = 20;
 
@@ -16,10 +37,29 @@ function ProductModal({ openModal, setOpenModal, onPurchase }) {
       const response = await axios.get(`${API_URL}/productSize`);
       console.log("Product Sizes:", response);
       setProductSizes(response.data);
+
+      if (isEditMode) {
+        setSelectedSizeId(
+          order?.product_size_id || order?.product?.product_size_id || null,
+        );
+
+        setQuantity(order?.quantity || 1);
+      }
+
+      if (setOpenModal) {
+        setOpenModal(true);
+      }
     } catch (error) {
       console.error(error);
     }
-    setOpenModal(true);
+  };
+
+  const handleClose = () => {
+    if (isEditMode) {
+      onClose?.();
+    } else if (setOpenModal) {
+      setOpenModal(false);
+    }
   };
 
   const handleSizeChange = (event) => {
@@ -57,19 +97,32 @@ function ProductModal({ openModal, setOpenModal, onPurchase }) {
     ? Number(selectedSize.size_price) * quantity
     : 0;
 
+  useEffect(() => {
+    async function fetchProductSizes() {
+      try {
+        const response = await axios.get(`${API_URL}/productSize`);
+        setProductSizes(response.data);
+      } catch (error) {
+        console.error("Failed to fetch product sizes:", error);
+      }
+    }
+
+    fetchProductSizes();
+  }, [order]);
+
   return (
     <>
-      <button className="open-modal-button" onClick={handleOpenModal}>
-        Add to Cart
-      </button>
-      {openModal ? (
+      {!isEditMode && (
+        <button className="open-modal-button" onClick={handleOpenModal}>
+          Add to Cart
+        </button>
+      )}
+
+      {isVisible ? (
         <>
-          <div className="modal">
-            <MdClose
-              className="close-icon"
-              onClick={() => setOpenModal(false)}
-            />
-            <h4>Select a size</h4>
+          <div className={`modal ${isEditMode ? "edit-order-modal" : ""}`}>
+            <MdClose className="close-icon" onClick={handleClose} />
+            <h4>{isEditMode ? "Edit Order" : "Select a size"}</h4>
             {productSizes.map((option) => (
               <div className="size-option" key={option.product_size_id}>
                 <input
@@ -100,17 +153,41 @@ function ProductModal({ openModal, setOpenModal, onPurchase }) {
             </div>
             <div className="total-price">Estimated Price:{totalPrice}</div>
 
+            <Box>
+              <FormControl sx={{ m: 1, minWidth: 120 }}>
+                <InputLabel id="demo-simple-select-label">
+                  Payment Status
+                </InputLabel>
+                <Select
+                  labelId="demo-simple-select-label"
+                  id="demo-simple-select"
+                  value={paymentStatus}
+                  label="Payment Status"
+                  onChange={(event) => setPaymentStatus(event.target.value)}
+                >
+                  {["Pending", "Completed"].map((status) => (
+                    <MenuItem key={status} value={status}>
+                      {status}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+            </Box>
+
             <button
               className="close-modal-button"
-              onClick={() =>
-                onPurchase({
+              onClick={() => {
+                const payload = {
                   product_size_id: selectedSizeId,
                   quantity: Number(quantity),
-                })
-              }
+                  payment_status: paymentStatus,
+                };
+
+                isEditMode ? onSave(payload) : onPurchase(payload);
+              }}
               disabled={!selectedSize || !quantity}
             >
-              Purchase
+              {isEditMode ? "Update Order" : "Purchase"}
             </button>
           </div>
         </>

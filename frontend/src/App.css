@@ -352,6 +352,17 @@ body {
   background-color: #e9d8c4;
 }
 
+.edit-order-modal {
+  width: min(420px, calc(100vw - 32px));
+  height: auto;
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  box-sizing: border-box;
+  z-index: 1300;
+}
+
+
+
 
  
 

@@ -18,6 +18,7 @@ import { API_URL } from "../../api";
 import axios from "axios";
 import IconButton from "@mui/material/IconButton";
 import EditIcon from "@mui/icons-material/Edit";
+import ProductModal from "../../components/ProductModal";
 
 const cards = [
   {
@@ -42,6 +43,8 @@ export default function AdminDashboardPage() {
   const [page, setPage] = React.useState(0);
   const [rowsPerPage, setRowsPerPage] = React.useState(5);
   const [order, setOrder] = React.useState([]);
+  const [editingOrder, setEditingOrder] = React.useState(null);
+
   const handleChangePage = (event, newPage) => {
     setPage(newPage);
   };
@@ -49,6 +52,29 @@ export default function AdminDashboardPage() {
   const handleChangeRowsPerPage = (event) => {
     setRowsPerPage(+event.target.value);
     setPage(0);
+  };
+
+  const handleEditOrder = (order) => {
+    setEditingOrder(order);
+  };
+
+  const handleUpdateOrder = async (updatedFields) => {
+    try {
+      const response = await axios.put(
+        `${API_URL}/updateOrder/${editingOrder.order_id}`,
+        updatedFields,
+      );
+
+      const savedOrder = response.data.order;
+      setOrder((prevOrders) =>
+        prevOrders.map((order) =>
+          order.order_id === savedOrder.order_id ? savedOrder : order,
+        ),
+      );
+      setEditingOrder(null);
+    } catch (error) {
+      console.error("Failed to update the order: ", error);
+    }
   };
 
   React.useEffect(() => {
@@ -150,11 +176,11 @@ export default function AdminDashboardPage() {
                 <TableRow>
                   <TableCell>Order Id</TableCell>
                   <TableCell>Product</TableCell>
-                  <TableCell>Customer Name</TableCell>
-                  <TableCell>Phone Number</TableCell>
+                  <TableCell>Name</TableCell>
+                  <TableCell>Number</TableCell>
                   <TableCell>Quantity</TableCell>
-                  <TableCell>Total Amount</TableCell>
-                  <TableCell>Payment Status</TableCell>
+                  <TableCell>Total</TableCell>
+                  <TableCell>Payment</TableCell>
                   <TableCell>Created Date</TableCell>
                   <TableCell>Updated Date</TableCell>
                   <TableCell>Actions</TableCell>
@@ -166,7 +192,7 @@ export default function AdminDashboardPage() {
                   .map((order) => (
                     <TableRow key={order.order_id}>
                       <TableCell>{order.order_code}</TableCell>
-                      <TableCell>{order.product?.product_id}</TableCell>
+                      <TableCell>{order.product_size?.size_name}</TableCell>
                       <TableCell>{order.customer_name}</TableCell>
                       <TableCell>{order.customer_number}</TableCell>
                       <TableCell>{order.quantity}</TableCell>
@@ -175,7 +201,10 @@ export default function AdminDashboardPage() {
                       <TableCell>{order.created_at}</TableCell>
                       <TableCell>{order.updated_at}</TableCell>
                       <TableCell sx={{ alignItems: "center" }}>
-                        <IconButton size="large">
+                        <IconButton
+                          size="large"
+                          onClick={() => handleEditOrder(order)}
+                        >
                           {<EditIcon sx={{ color: "black" }} />}
                         </IconButton>
                       </TableCell>
@@ -204,6 +233,14 @@ export default function AdminDashboardPage() {
           />
         </Paper>
       </Box>
+
+      {editingOrder && (
+        <ProductModal
+          order={editingOrder}
+          onSave={handleUpdateOrder}
+          onClose={() => setEditingOrder(null)}
+        />
+      )}
     </>
   );
 }

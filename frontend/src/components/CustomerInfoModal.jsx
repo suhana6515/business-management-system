@@ -2,7 +2,7 @@ import { useState } from "react";
 import { MdClose } from "react-icons/md";
 import axios from "axios";
 import { API_URL } from "../api";
-import { ToastContainer, toast } from "react-toastify";
+import { toast } from "react-toastify";
 
 function CustomerInfoModal({
   openCustomerModal,
@@ -22,6 +22,7 @@ function CustomerInfoModal({
         customer_number: customerNumber.trim(),
         product_id: Number(productId),
         quantity: Number(orderDetails.quantity),
+        product_size_id: Number(orderDetails.product_size_id),
       });
       setOpenCustomerModal(false);
       toast.success("Order Created Successfully");
@@ -65,7 +66,6 @@ function CustomerInfoModal({
               <button type="submit" className="info-submit-btn">
                 Submit
               </button>
-              <ToastContainer />
             </form>
           </div>
         </div>
