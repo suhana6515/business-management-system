@@ -2,7 +2,6 @@ import * as React from "react";
 import Box from "@mui/material/Box";
 import AdminNavBar from "./AdminNavBar";
 import Card from "@mui/material/Card";
-import CardActionArea from "@mui/material/CardActionArea";
 import CardContent from "@mui/material/CardContent";
 import Typography from "@mui/material/Typography";
 import AdminSidebar from "./AdminSidebar";
@@ -20,30 +19,12 @@ import IconButton from "@mui/material/IconButton";
 import EditIcon from "@mui/icons-material/Edit";
 import ProductModal from "../../components/ProductModal";
 
-const cards = [
-  {
-    id: 1,
-    title: "Earnings",
-    description: "2000",
-  },
-  {
-    id: 2,
-    title: "Orders",
-    description: "10",
-  },
-  {
-    id: 3,
-    title: "Low Stock Items",
-    description: "1",
-  },
-];
-
 export default function AdminDashboardPage() {
-  const [selectedCard, setSelectedCard] = React.useState(0);
   const [page, setPage] = React.useState(0);
   const [rowsPerPage, setRowsPerPage] = React.useState(5);
   const [order, setOrder] = React.useState([]);
   const [editingOrder, setEditingOrder] = React.useState(null);
+  const [stats, getStats] = React.useState(0);
 
   const handleChangePage = (event, newPage) => {
     setPage(newPage);
@@ -89,6 +70,18 @@ export default function AdminDashboardPage() {
     fetchOrder();
   }, []);
 
+  React.useEffect(() => {
+    async function fetchStatistics() {
+      try {
+        const response = await axios.get(`${API_URL}/getStatistics`);
+        getStats(response.data);
+      } catch (error) {
+        console.error("Failed to fetch statistics: ", error);
+      }
+    }
+    fetchStatistics();
+  }, []);
+
   return (
     <>
       <div>
@@ -116,29 +109,36 @@ export default function AdminDashboardPage() {
             mt: 6,
           }}
         >
-          {cards.map((card, index) => (
-            <Card key={card.id}>
-              <CardActionArea
-                onClick={() => setSelectedCard(index)}
-                data-active={selectedCard === index ? "" : undefined}
-                sx={{
-                  height: "100%",
-                }}
-              >
-                <CardContent>
-                  <Typography sx={{ fontSize: "14px", fontWeight: 500 }}>
-                    {card.title}
-                  </Typography>
-
-                  <Typography
-                    sx={{ fontSize: "20px", color: "text.secondary" }}
-                  >
-                    {card.description}
-                  </Typography>
-                </CardContent>
-              </CardActionArea>
-            </Card>
-          ))}
+          <Card>
+            <CardContent>
+              <Typography sx={{ fontSize: "16px", fontWeight: 500 }}>
+                Total Orders Today
+              </Typography>
+              <Typography sx={{ m: 2, fontSize: "16px", fontWeight: 500 }}>
+                {stats.totalOrders}
+              </Typography>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent>
+              <Typography sx={{ fontSize: "16px", fontWeight: 500 }}>
+                Total Earnings Today
+              </Typography>
+              <Typography sx={{ m: 2, fontSize: "16px", fontWeight: 500 }}>
+                {stats.totalEarnings}
+              </Typography>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent>
+              <Typography sx={{ fontSize: "16px", fontWeight: 500 }}>
+                Low Stock Items
+              </Typography>
+              <Typography sx={{ m: 2, fontSize: "16px", fontWeight: 500 }}>
+                {stats.lowStockItems}
+              </Typography>
+            </CardContent>
+          </Card>
         </Box>
 
         <Box sx={{ mb: 6, mt: 12 }}>
