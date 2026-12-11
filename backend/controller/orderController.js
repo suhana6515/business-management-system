@@ -91,7 +91,7 @@ export const getOrder = async (req, res) => {
     });
     res.status(200).json({ success: true, order });
   } catch (error) {
-    console.error("Faile to fetch orders: ", error);
+    console.error("Failed to fetch orders: ", error);
     res.status(500).json({ success: false, message: "Failed to fetch orders" });
   }
 };
