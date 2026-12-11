@@ -44,7 +44,7 @@ const StyledInputBase = styled(InputBase)(({ theme }) => ({
   },
 }));
 
-export default function PrimarySearchAppBar() {
+export default function PrimarySearchAppBar({ query, onSearchChange }) {
   return (
     <Box sx={{ flexGrow: 1, marginTop: "20px" }}>
       <AppBar
@@ -68,6 +68,8 @@ export default function PrimarySearchAppBar() {
             <StyledInputBase
               placeholder="Search…"
               inputProps={{ "aria-label": "search" }}
+              value={query}
+              onChange={(e) => onSearchChange(e.target.value)}
             />
             <Divider />
           </Search>

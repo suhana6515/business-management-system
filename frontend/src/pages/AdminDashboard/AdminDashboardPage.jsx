@@ -18,6 +18,15 @@ import axios from "axios";
 import IconButton from "@mui/material/IconButton";
 import EditIcon from "@mui/icons-material/Edit";
 import ProductModal from "../../components/ProductModal";
+import FormControl from "@mui/material/FormControl";
+import InputLabel from "@mui/material/InputLabel";
+import Select from "@mui/material/Select";
+import MenuItem from "@mui/material/MenuItem";
+import TextField from "@mui/material/TextField";
+import Button from "@mui/material/Button";
+import Badge from "@mui/material/Badge";
+import FilterListIcon from "@mui/icons-material/FilterList";
+import Popover from "@mui/material/Popover";
 
 export default function AdminDashboardPage() {
   const [page, setPage] = React.useState(0);
@@ -25,6 +34,15 @@ export default function AdminDashboardPage() {
   const [order, setOrder] = React.useState([]);
   const [editingOrder, setEditingOrder] = React.useState(null);
   const [stats, getStats] = React.useState(0);
+  const [filterAnchorEl, setFilterAnchorEl] = React.useState(null);
+  const [filterColumn, setFilterColumn] = React.useState("payment_status");
+  const [filterValue, setFilterValue] = React.useState("");
+  const [query, setQuery] = React.useState("");
+
+  const handleSearchChange = (newQuery) => {
+    setQuery(newQuery);
+    setPage(0);
+  };
 
   const handleChangePage = (event, newPage) => {
     setPage(newPage);
@@ -58,6 +76,60 @@ export default function AdminDashboardPage() {
     }
   };
 
+  const handleOpenFilter = (event) => {
+    setFilterAnchorEl(event.currentTarget);
+  };
+
+  const handleCloseFilter = () => {
+    setFilterAnchorEl(null);
+  };
+
+  const handleColumnChange = (event) => {
+    setFilterColumn(event.target.value);
+    setFilterValue("");
+    setPage(0);
+  };
+
+  const handleFilterValueChange = (event) => {
+    setFilterValue(event.target.value);
+    setPage(0);
+  };
+
+  const handleClearFilter = () => {
+    setFilterValue("");
+    setPage(0);
+  };
+
+  const formatDateOnly = (dateString) => {
+    if (!dateString) return "";
+    return new Date(dateString).toISOString().split("T")[0];
+  };
+
+  const filteredOrders = order.filter((item) => {
+    const searchLower = query.toLowerCase().trim();
+    const matchesSearch =
+      !searchLower ||
+      item.order_code.toLowerCase().includes(searchLower) ||
+      item.customer_name.toLowerCase().includes(searchLower) ||
+      item.customer_number.toLowerCase().includes(searchLower) ||
+      item.product_size?.size_name.toLowerCase().includes(searchLower);
+
+    if (!matchesSearch) return false;
+
+    if (!filterValue) return true;
+
+    if (filterColumn === "payment_status") {
+      return item.payment_status?.toLowerCase() === filterValue.toLowerCase();
+    }
+    if (filterColumn === "created_at") {
+      return formatDateOnly(item.created_at) === filterValue;
+    }
+    if (filterColumn === "updated_at") {
+      return formatDateOnly(item.updated_at) === filterValue;
+    }
+    return true;
+  });
+
   React.useEffect(() => {
     async function fetchOrder() {
       try {
@@ -85,7 +157,7 @@ export default function AdminDashboardPage() {
   return (
     <>
       <div>
-        <AdminNavBar />
+        <AdminNavBar query={query} onSearchChange={handleSearchChange} />
         <AdminSidebar />
       </div>
 
@@ -141,97 +213,180 @@ export default function AdminDashboardPage() {
           </Card>
         </Box>
 
-        <Box sx={{ mb: 6, mt: 12 }}>
-          <Typography
-            sx={{
-              fontSize: "17px",
-              fontWeight: 600,
-              color: "#252525",
-              textAlign: "left",
-            }}
-          >
-            Recent Orders
-          </Typography>
-
-          <Typography
-            sx={{
-              fontSize: "13px",
-              color: "#888",
-              mt: 0.5,
-              textAlign: "left",
-            }}
-          >
-            Overview of your latest orders
-          </Typography>
-        </Box>
-        <Paper
-          elevation={0}
+        <Box
           sx={{
-            mb: 2,
+            mb: 6,
+            mt: 12,
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
           }}
         >
-          <TableContainer sx={{ overflowX: "auto" }}>
-            <Table sx={{ minWidth: 650 }}>
-              <TableHead>
-                <TableRow>
-                  <TableCell>Order Id</TableCell>
-                  <TableCell>Product</TableCell>
-                  <TableCell>Name</TableCell>
-                  <TableCell>Number</TableCell>
-                  <TableCell>Quantity</TableCell>
-                  <TableCell>Total</TableCell>
-                  <TableCell>Payment</TableCell>
-                  <TableCell>Created Date</TableCell>
-                  <TableCell>Updated Date</TableCell>
-                  <TableCell>Actions</TableCell>
-                </TableRow>
-              </TableHead>
-              <TableBody>
-                {order
-                  .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
-                  .map((order) => (
-                    <TableRow key={order.order_id}>
-                      <TableCell>{order.order_code}</TableCell>
-                      <TableCell>{order.product_size?.size_name}</TableCell>
-                      <TableCell>{order.customer_name}</TableCell>
-                      <TableCell>{order.customer_number}</TableCell>
-                      <TableCell>{order.quantity}</TableCell>
-                      <TableCell>{order.total_amount}</TableCell>
-                      <TableCell>{order.payment_status}</TableCell>
-                      <TableCell>{order.created_at}</TableCell>
-                      <TableCell>{order.updated_at}</TableCell>
-                      <TableCell sx={{ alignItems: "center" }}>
-                        <IconButton
-                          size="large"
-                          onClick={() => handleEditOrder(order)}
-                        >
-                          {<EditIcon sx={{ color: "black" }} />}
-                        </IconButton>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-              </TableBody>
-            </Table>
-          </TableContainer>
+          <div>
+            <Typography
+              sx={{
+                fontSize: "17px",
+                fontWeight: 600,
+                color: "#252525",
+                textAlign: "left",
+              }}
+            >
+              Recent Orders
+            </Typography>
 
-          <TablePagination
-            rowsPerPageOptions={[5, 10, 25]}
-            component="div"
-            count={order.length}
-            rowsPerPage={rowsPerPage}
-            page={page}
-            onPageChange={handleChangePage}
-            onRowsPerPageChange={handleChangeRowsPerPage}
+            <Typography
+              sx={{
+                fontSize: "13px",
+                color: "#888",
+                mt: 0.5,
+                textAlign: "left",
+              }}
+            >
+              Overview of your latest orders
+            </Typography>
+          </div>
+          <IconButton onClick={handleOpenFilter}>
+            <Badge color="primary" variant="dot" invisible={!filterValue}>
+              <FilterListIcon />
+            </Badge>
+          </IconButton>
+          <Popover
+            open={Boolean(filterAnchorEl)}
+            anchorEl={filterAnchorEl}
+            onClose={handleCloseFilter}
+            anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+            transformOrigin={{ vertical: "top", horizontal: "right" }}
+          >
+            <Box
+              sx={{
+                p: 2.5,
+                display: "flex",
+                flexDirection: "column",
+                gap: 2,
+                minWidth: 260,
+              }}
+            >
+              <FormControl size="small" fullWidth>
+                <InputLabel>Column</InputLabel>
+                <Select
+                  value={filterColumn}
+                  label="Column"
+                  onChange={handleColumnChange}
+                >
+                  <MenuItem value="payment_status">Payment Status</MenuItem>
+                  <MenuItem value="created_at">Created Date</MenuItem>
+                  <MenuItem value="updated_at">Updated Date</MenuItem>
+                </Select>
+              </FormControl>
+              {filterColumn === "payment_status" ? (
+                <FormControl size="small" fullWidth>
+                  <InputLabel>Payment Status</InputLabel>
+                  <Select
+                    value={filterValue}
+                    label="Payment Status"
+                    onChange={handleFilterValueChange}
+                  >
+                    <MenuItem value="">All</MenuItem>
+                    <MenuItem value="Pending">Pending</MenuItem>
+                    <MenuItem value="Completed">Completed</MenuItem>
+                  </Select>
+                </FormControl>
+              ) : (
+                <TextField
+                  label="Select Date"
+                  type="date"
+                  size="small"
+                  fullWidth
+                  value={filterValue}
+                  onChange={handleFilterValueChange}
+                  slotProps={{ inputLabel: { shrink: true } }}
+                />
+              )}
+
+              {filterValue && (
+                <Button
+                  variant="outlined"
+                  size="small"
+                  onClick={handleClearFilter}
+                >
+                  Clear Filter
+                </Button>
+              )}
+            </Box>
+          </Popover>
+        </Box>
+        {filteredOrders.length === 0 ? (
+          <p className="state-message">No Data Found</p>
+        ) : (
+          <Paper
+            elevation={0}
             sx={{
-              borderTop: "1px solid #eee",
-              ".MuiTablePagination-selectLabel, .MuiTablePagination-displayedRows":
-                {
-                  fontSize: "13px",
-                  color: "#777",
-                },
+              mb: 2,
             }}
-          />
-        </Paper>
+          >
+            <TableContainer sx={{ overflowX: "auto" }}>
+              <Table sx={{ minWidth: 650 }}>
+                <TableHead>
+                  <TableRow>
+                    <TableCell>Order Id</TableCell>
+                    <TableCell>Product</TableCell>
+                    <TableCell>Name</TableCell>
+                    <TableCell>Number</TableCell>
+                    <TableCell>Quantity</TableCell>
+                    <TableCell>Total</TableCell>
+                    <TableCell>Payment</TableCell>
+                    <TableCell>Created Date</TableCell>
+                    <TableCell>Updated Date</TableCell>
+                    <TableCell>Actions</TableCell>
+                  </TableRow>
+                </TableHead>
+                <TableBody>
+                  {filteredOrders
+                    .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
+                    .map((order) => (
+                      <TableRow key={order.order_id}>
+                        <TableCell>{order.order_code}</TableCell>
+                        <TableCell>{order.product_size?.size_name}</TableCell>
+                        <TableCell>{order.customer_name}</TableCell>
+                        <TableCell>{order.customer_number}</TableCell>
+                        <TableCell>{order.quantity}</TableCell>
+                        <TableCell>{order.total_amount}</TableCell>
+                        <TableCell>{order.payment_status}</TableCell>
+                        <TableCell>{order.created_at}</TableCell>
+                        <TableCell>{order.updated_at}</TableCell>
+                        <TableCell sx={{ alignItems: "center" }}>
+                          <IconButton
+                            size="large"
+                            onClick={() => handleEditOrder(order)}
+                          >
+                            {<EditIcon sx={{ color: "black" }} />}
+                          </IconButton>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                </TableBody>
+              </Table>
+            </TableContainer>
+
+            <TablePagination
+              rowsPerPageOptions={[5, 10, 25]}
+              component="div"
+              count={filteredOrders.length}
+              rowsPerPage={rowsPerPage}
+              page={page}
+              onPageChange={handleChangePage}
+              onRowsPerPageChange={handleChangeRowsPerPage}
+              sx={{
+                borderTop: "1px solid #eee",
+                ".MuiTablePagination-selectLabel, .MuiTablePagination-displayedRows":
+                  {
+                    fontSize: "13px",
+                    color: "#777",
+                  },
+              }}
+            />
+          </Paper>
+        )}
       </Box>
 
       {editingOrder && (
