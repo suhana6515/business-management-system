@@ -76,8 +76,13 @@ export default function AdminProductPage() {
   const [filterColumn, setFilterColumn] = React.useState("payment_status");
   const [filterValue, setFilterValue] = React.useState("");
   const [filterOperator, setFilterOperator] = React.useState("=");
+  const [query, setQuery] = React.useState("");
 
   const numberColumn = Array.from({ length: 20 }, (_, i) => i + 1);
+
+  const handleSearchChange = (newQuery) => {
+    setQuery(newQuery);
+  };
 
   const handleOpenFilter = (event) => {
     setFilterAnchorEl(event.currentTarget);
@@ -110,6 +115,12 @@ export default function AdminProductPage() {
   };
 
   const filteredProducts = product.filter((item) => {
+    const searchLower = query.toLowerCase();
+    const matchesSearch =
+      !searchLower || item.product_name.toLowerCase().includes(searchLower);
+
+    if (!matchesSearch) return false;
+
     if (!filterValue) return true;
 
     if (filterColumn === "size_name") {
@@ -315,7 +326,7 @@ export default function AdminProductPage() {
     <>
       <div>
         <AdminSidebar />
-        <AdminNavBar />
+        <AdminNavBar query={query} onSearchChange={handleSearchChange} />
       </div>
       <div>
         <Box
