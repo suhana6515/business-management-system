@@ -7,12 +7,14 @@ import ListItemIcon from "@mui/material/ListItemIcon";
 import ListItemText from "@mui/material/ListItemText";
 import SpaceDashboardIcon from "@mui/icons-material/SpaceDashboard";
 import TrendingUpIcon from "@mui/icons-material/TrendingUp";
-import SettingsIcon from "@mui/icons-material/Settings";
 import LogoutIcon from "@mui/icons-material/Logout";
-import ProductionQuantityLimitsIcon from "@mui/icons-material/ProductionQuantityLimits";
+import AddShoppingCartIcon from "@mui/icons-material/AddShoppingCart";
+import ShoppingCartCheckoutIcon from "@mui/icons-material/ShoppingCartCheckout";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
 
 export default function TemporaryDrawer() {
+  const { logout } = useAuth();
   const navigate = useNavigate();
   const sidebarIcon = [
     {
@@ -21,14 +23,24 @@ export default function TemporaryDrawer() {
       path: "/admin/dashboard",
     },
     {
+      text: "Orders",
+      icon: <ShoppingCartCheckoutIcon />,
+      path: "/admin/order",
+    },
+    {
       text: "Products",
-      icon: <ProductionQuantityLimitsIcon />,
+      icon: <AddShoppingCartIcon />,
       path: "/admin/product",
     },
     { text: "Sales", icon: <TrendingUpIcon /> },
-    { text: "Settings", icon: <SettingsIcon /> },
-    { text: "Logout", icon: <LogoutIcon /> },
+
+    { text: "Logout", icon: <LogoutIcon />, action: handleLogout },
   ];
+
+  function handleLogout() {
+    logout();
+    navigate("/admin/login", { replace: true });
+  }
 
   const DrawerList = (
     <Box
@@ -63,7 +75,13 @@ export default function TemporaryDrawer() {
             sx={{ mt: item.text === "Logout" ? "auto" : 0 }}
           >
             <ListItemButton
-              onClick={() => navigate(item.path)}
+              onClick={() => {
+                if (item.action) {
+                  item.action();
+                } else if (item.path) {
+                  navigate(item.path);
+                }
+              }}
               sx={{
                 gap: "10px",
                 padding: "20px",

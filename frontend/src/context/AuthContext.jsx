@@ -10,7 +10,12 @@ export function AuthProvider({ children }) {
     setToken(newToken);
   }
 
-  const value = { token, isLoggedIn: token !== null, login };
+  function logout() {
+    localStorage.removeItem("token");
+    setToken(null);
+  }
+
+  const value = { token, isLoggedIn: token !== null, login, logout };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
