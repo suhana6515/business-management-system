@@ -122,7 +122,7 @@ function ProductModal({
         <>
           <div className={`modal ${isEditMode ? "edit-order-modal" : ""}`}>
             <MdClose className="close-icon" onClick={handleClose} />
-            <h4>{isEditMode ? "Edit Order" : "Select a size"}</h4>
+            <h4>Select a size</h4>
             {productSizes.map((option) => (
               <div className="size-option" key={option.product_size_id}>
                 <input
@@ -153,26 +153,28 @@ function ProductModal({
             </div>
             <div className="total-price">Estimated Price:{totalPrice}</div>
 
-            <Box>
-              <FormControl sx={{ m: 1, minWidth: 120 }}>
-                <InputLabel id="demo-simple-select-label">
-                  Payment Status
-                </InputLabel>
-                <Select
-                  labelId="demo-simple-select-label"
-                  id="demo-simple-select"
-                  value={paymentStatus}
-                  label="Payment Status"
-                  onChange={(event) => setPaymentStatus(event.target.value)}
-                >
-                  {["Pending", "Completed"].map((status) => (
-                    <MenuItem key={status} value={status}>
-                      {status}
-                    </MenuItem>
-                  ))}
-                </Select>
-              </FormControl>
-            </Box>
+            {isEditMode && (
+              <Box>
+                <FormControl sx={{ m: 1, minWidth: 120 }}>
+                  <InputLabel id="demo-simple-select-label">
+                    Payment Status
+                  </InputLabel>
+                  <Select
+                    labelId="demo-simple-select-label"
+                    id="demo-simple-select"
+                    value={paymentStatus}
+                    label="Payment Status"
+                    onChange={(event) => setPaymentStatus(event.target.value)}
+                  >
+                    {["Pending", "Completed"].map((status) => (
+                      <MenuItem key={status} value={status}>
+                        {status}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </FormControl>
+              </Box>
+            )}
 
             <button
               className="close-modal-button"
