@@ -73,7 +73,7 @@ export default function AdminProductPage() {
   const [deleteTarget, setDeleteTarget] = React.useState(null);
   const [editingProduct, setEditingProduct] = React.useState(null);
   const [filterAnchorEl, setFilterAnchorEl] = React.useState(null);
-  const [filterColumn, setFilterColumn] = React.useState("payment_status");
+  const [filterColumn, setFilterColumn] = React.useState("size_name");
   const [filterValue, setFilterValue] = React.useState("");
   const [filterOperator, setFilterOperator] = React.useState("=");
   const [query, setQuery] = React.useState("");
@@ -553,8 +553,7 @@ export default function AdminProductPage() {
                     }}
                   >
                     <FormLabel sx={{ color: "black", mt: 1 }}>
-                      {" "}
-                      Top Picks{" "}
+                      Top Picks
                     </FormLabel>
                     <RadioGroup
                       row
