@@ -2,7 +2,6 @@ import { useState } from "react";
 import { MdClose } from "react-icons/md";
 import axios from "axios";
 import { API_URL } from "../api";
-import { useEffect } from "react";
 import Box from "@mui/material/Box";
 import FormControl from "@mui/material/FormControl";
 import InputLabel from "@mui/material/InputLabel";
@@ -96,19 +95,6 @@ function ProductModal({
   const totalPrice = selectedSize
     ? Number(selectedSize.size_price) * quantity
     : 0;
-
-  useEffect(() => {
-    async function fetchProductSizes() {
-      try {
-        const response = await axios.get(`${API_URL}/productSize`);
-        setProductSizes(response.data);
-      } catch (error) {
-        console.error("Failed to fetch product sizes:", error);
-      }
-    }
-
-    fetchProductSizes();
-  }, [order]);
 
   return (
     <>

@@ -18,8 +18,6 @@ function ReadymadeStickerPage() {
       }
     }
     fetchProduct();
-    const interval = setInterval(fetchProduct, 3000);
-    return () => clearInterval(interval);
   }, []);
   return (
     <>
