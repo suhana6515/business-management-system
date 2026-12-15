@@ -9,7 +9,7 @@ import authenticate from "../middleware/authMiddleware.js";
 
 const router = express.Router();
 
-router.post("/createOrder", authenticate, createOrder);
+router.post("/createOrder", createOrder);
 router.get("/getOrder", authenticate, getOrder);
 router.put("/updateOrder/:id", authenticate, updateOrder);
 

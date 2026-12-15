@@ -13,6 +13,8 @@ import CustomStickerPage from "./pages/CustomStickerPage";
 import AdminLoginPage from "./pages/AdminDashboard/AdminLoginPage";
 import AdminDashboardPage from "./pages/AdminDashboard/AdminDashboardPage";
 import AdminProductPage from "./pages/AdminDashboard/AdminProductPage";
+import AdminOrderPage from "./pages/AdminDashboard/AdminOrderPage";
+import Sales from "./pages/AdminDashboard/Sales";
 import { useAuth } from "./context/AuthContext";
 import { ToastContainer } from "react-toastify";
 
@@ -23,6 +25,8 @@ const AppContent = () => {
     "/admin/login",
     "/admin/dashboard",
     "/admin/product",
+    "/admin/order",
+    "/admin/sales",
   ];
   const showNavBar = !hideNavBarRoutes.includes(location.pathname);
   return (
@@ -44,6 +48,16 @@ const AppContent = () => {
           element={
             isLoggedIn ? <AdminProductPage /> : <Navigate to="/admin/login" />
           }
+        />
+        <Route
+          path="/admin/order"
+          element={
+            isLoggedIn ? <AdminOrderPage /> : <Navigate to="/admin/login" />
+          }
+        />
+        <Route
+          path="/admin/sales"
+          element={isLoggedIn ? <Sales /> : <Navigate to="/admin/login" />}
         />
       </Routes>
     </>
