@@ -24,7 +24,6 @@ model Product{
   product_id Int @id@default(autoincrement())
   product_name String @db.VarChar(50)
   image_url String @db.VarChar(512)
-  quantity Int @default(0)
   top_picks Boolean @default(false) 
 
   category Category @relation(fields: [category_id], references: [category_id])
@@ -34,16 +33,25 @@ model Product{
   product_size_id Int
 
   order Order[]
+  product_quantity Product_Quantity?
 }
 
 model Product_Size{
   product_size_id Int @id@default(autoincrement())
   size_name String @db.VarChar(20)
   size_price Int
-
-  product Product[]
+  
   order Order[]
+  product Product[]
 }
+
+model Product_Quantity{
+  quantity_id Int @id@default(autoincrement())
+  quantity Int @default(0)
+
+  product Product @relation(fields: [product_id], references: [product_id])
+  product_id Int @unique
+} 
 
 model Order{
   order_id Int @id @default(autoincrement())
@@ -68,5 +76,3 @@ model Admin {
   email String @unique @db.VarChar(50)
   password String
 }
-
- 
