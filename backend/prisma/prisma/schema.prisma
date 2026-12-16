@@ -34,6 +34,8 @@ model Product{
 
   order Order[]
   product_quantity Product_Quantity?
+
+  @@unique([product_name, product_size_id])
 }
 
 model Product_Size{

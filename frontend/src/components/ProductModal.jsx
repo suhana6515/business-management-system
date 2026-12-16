@@ -9,6 +9,7 @@ import Select from "@mui/material/Select";
 import MenuItem from "@mui/material/MenuItem";
 
 function ProductModal({
+  product,
   openModal,
   setOpenModal,
   onPurchase,
@@ -31,17 +32,21 @@ function ProductModal({
   const minimumQuantity = 1;
   const maximumQuantity = 20;
 
+  const targetProductName = isEditMode
+    ? order?.product?.product_name
+    : product?.product_name;
+
   const handleOpenModal = async () => {
     try {
-      const response = await axios.get(`${API_URL}/productSize`);
-      console.log("Product Sizes:", response);
-      setProductSizes(response.data);
+      const response = await axios.get(
+        `${API_URL}/productName/${targetProductName}`,
+      );
+      setProductSizes(response.data.map((item) => item.product_size));
 
       if (isEditMode) {
         setSelectedSizeId(
           order?.product_size_id || order?.product?.product_size_id || null,
         );
-
         setQuantity(order?.quantity || 1);
       }
 

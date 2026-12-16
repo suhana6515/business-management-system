@@ -3,12 +3,26 @@ import prisma from "../prisma/lib/prisma.js";
 export const getProduct = async (_req, res) => {
   try {
     const products = await prisma.product.findMany({
-      include: { category: true, product_size: true },
+      include: { category: true, product_size: true, product_quantity: true },
     });
     res.status(200).json(products);
   } catch (error) {
     console.error("Failed to fetch products:", error);
     res.status(500).json({ error: "Failed to fetch products" });
+  }
+};
+
+export const getProductByName = async (req, res) => {
+  try {
+    const { product_name } = req.params;
+    const variant = await prisma.product.findMany({
+      where: { product_name: product_name },
+      include: { product_size: true, product_quantity: true },
+    });
+    res.status(200).json(variant);
+  } catch (error) {
+    console.error("Failed to fetch product by name: ", error);
+    res.status(500).json({ error: "Failed to fetch product by name" });
   }
 };
 

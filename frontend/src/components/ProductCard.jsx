@@ -23,6 +23,7 @@ function ProductCard({ image, name, productId, quantity }) {
           </button>
         ) : (
           <ProductModal
+            product={{ product_name: name }}
             openModal={openModal}
             setOpenModal={setOpenModal}
             onPurchase={handlePurchaseClick}

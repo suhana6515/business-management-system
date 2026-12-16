@@ -1,6 +1,7 @@
 import express from "express";
 import {
   getProduct,
+  getProductByName,
   addProduct,
   deleteProduct,
   updateProduct,
@@ -12,6 +13,7 @@ import authenticate from "../middleware/authMiddleware.js";
 const router = express.Router();
 
 router.get("/products", getProduct);
+router.get("/productName/:product_name", getProductByName);
 router.get("/productSize", getProductSize);
 router.post("/addProduct", authenticate, upload.single("image"), addProduct);
 router.delete("/deleteProduct/:id", authenticate, deleteProduct);
