@@ -28,7 +28,7 @@ export const getProductByName = async (req, res) => {
 
 export const addProduct = async (req, res) => {
   try {
-    const { product_name, product_size_id, quantity, top_picks } = req.body;
+    const { product_name, product_size_id, top_picks } = req.body;
     if (!product_name || !product_size_id) {
       return res
         .status(400)
@@ -50,11 +50,11 @@ export const addProduct = async (req, res) => {
         category_id: 1,
         product_size_id: Number(product_size_id),
         top_picks: top_picks === "true",
-        quantity: Number(quantity),
       },
       include: {
         product_size: true,
         category: true,
+        product_quantity: true,
       },
     });
     return res.status(201).json({
@@ -92,10 +92,14 @@ export const updateProduct = async (req, res) => {
     }
     const updatedProduct = await prisma.product.update({
       where: { product_id: Number(req.params.id) },
-      data,
-      include: {
-        category: true,
-        product_size: true,
+      include: { product_quantity: true, product_size: true },
+      data: {
+        product_quantity: {
+          upsert: {
+            create: { quantity: Number(req.body.quantity) },
+            update: { quantity: Number(req.body.quantity) },
+          },
+        },
       },
     });
     return res.status(200).json({

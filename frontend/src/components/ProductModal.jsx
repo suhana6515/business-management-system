@@ -4,9 +4,9 @@ import axios from "axios";
 import { API_URL } from "../api";
 import Box from "@mui/material/Box";
 import FormControl from "@mui/material/FormControl";
-import InputLabel from "@mui/material/InputLabel";
 import Select from "@mui/material/Select";
 import MenuItem from "@mui/material/MenuItem";
+import Typography from "@mui/material/Typography";
 
 function ProductModal({
   product,
@@ -121,7 +121,6 @@ function ProductModal({
                   name="size"
                   id={`size-${option.product_size_id}`}
                   value={option.product_size_id}
-                  checked={selectedSizeId === option.product_size_id}
                   onChange={handleSizeChange}
                 />
                 <label htmlFor={`size-${option.product_size_id}`}>
@@ -145,19 +144,29 @@ function ProductModal({
             <div className="total-price">Estimated Price:{totalPrice}</div>
 
             {isEditMode && (
-              <Box>
+              <Box
+                sx={{
+                  display: "flex",
+                  flexDirection: "column",
+                  justifyContent: "space-between",
+                }}
+              >
                 <FormControl sx={{ m: 1, minWidth: 120 }}>
-                  <InputLabel id="demo-simple-select-label">
+                  <Typography
+                    id="demo-simple-select-label"
+                    sx={{ mb: 2, fontWeight: "bold" }}
+                  >
                     Payment Status
-                  </InputLabel>
+                  </Typography>
                   <Select
                     labelId="demo-simple-select-label"
                     id="demo-simple-select"
                     value={paymentStatus}
                     label="Payment Status"
                     onChange={(event) => setPaymentStatus(event.target.value)}
+                    sx={{ width: 200, mb: 2, alignSelf: "center" }}
                   >
-                    {["Pending", "Completed"].map((status) => (
+                    {["Pending", "Paid", "Cancelled"].map((status) => (
                       <MenuItem key={status} value={status}>
                         {status}
                       </MenuItem>
