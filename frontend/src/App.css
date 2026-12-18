@@ -361,6 +361,12 @@ body {
   z-index: 1300;
 }
 
+.edit-order-modal h4 {
+  margin-bottom: 1rem;
+  color: #111827;
+  text-align: center;
+}
+
 
 
 

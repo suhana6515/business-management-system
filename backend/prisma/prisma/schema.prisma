@@ -10,7 +10,8 @@ datasource db {
 
 enum PaymentStatus{
   Pending
-  Completed
+  Paid
+  Cancelled
 }
 
 model Category{

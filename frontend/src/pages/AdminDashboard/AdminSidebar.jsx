@@ -10,29 +10,32 @@ import TrendingUpIcon from "@mui/icons-material/TrendingUp";
 import LogoutIcon from "@mui/icons-material/Logout";
 import AddShoppingCartIcon from "@mui/icons-material/AddShoppingCart";
 import ShoppingCartCheckoutIcon from "@mui/icons-material/ShoppingCartCheckout";
-import { useNavigate } from "react-router-dom";
+import InventoryIcon from "@mui/icons-material/Inventory";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 
 export default function TemporaryDrawer() {
   const { logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const sidebarIcon = [
     {
       text: "Dashboard",
       icon: <SpaceDashboardIcon />,
       path: "/admin/dashboard",
     },
+    { text: "Product", icon: <AddShoppingCartIcon />, path: "/admin/product" },
+    {
+      text: "Inventory",
+      icon: <InventoryIcon />,
+      path: "/admin/inventory",
+    },
     {
       text: "Orders",
       icon: <ShoppingCartCheckoutIcon />,
       path: "/admin/order",
     },
-    {
-      text: "Products",
-      icon: <AddShoppingCartIcon />,
-      path: "/admin/product",
-    },
-    { text: "Sales", icon: <TrendingUpIcon /> },
+    { text: "Sales", icon: <TrendingUpIcon />, path: "/admin/sales" },
 
     { text: "Logout", icon: <LogoutIcon />, action: handleLogout },
   ];
@@ -75,6 +78,7 @@ export default function TemporaryDrawer() {
             sx={{ mt: item.text === "Logout" ? "auto" : 0 }}
           >
             <ListItemButton
+              selected={Boolean(item.path && location.pathname === item.path)}
               onClick={() => {
                 if (item.action) {
                   item.action();
@@ -85,6 +89,8 @@ export default function TemporaryDrawer() {
               sx={{
                 gap: "10px",
                 padding: "20px",
+                "&.Mui-selected": { backgroundColor: "#efefee" },
+                "&.Mui-selected:hover": { backgroundColor: "#efefee" },
               }}
             >
               <ListItemIcon sx={{ color: "black", minWidth: "35px" }}>

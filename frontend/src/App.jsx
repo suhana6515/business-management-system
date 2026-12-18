@@ -17,6 +17,7 @@ import AdminOrderPage from "./pages/AdminDashboard/AdminOrderPage";
 import Sales from "./pages/AdminDashboard/Sales";
 import { useAuth } from "./context/AuthContext";
 import { ToastContainer } from "react-toastify";
+import Inventory from "./pages/AdminDashboard/Inventory";
 
 const AppContent = () => {
   const { isLoggedIn } = useAuth();
@@ -27,6 +28,7 @@ const AppContent = () => {
     "/admin/product",
     "/admin/order",
     "/admin/sales",
+    "/admin/inventory",
   ];
   const showNavBar = !hideNavBarRoutes.includes(location.pathname);
   return (
@@ -58,6 +60,10 @@ const AppContent = () => {
         <Route
           path="/admin/sales"
           element={isLoggedIn ? <Sales /> : <Navigate to="/admin/login" />}
+        />
+        <Route
+          path="/admin/inventory"
+          element={isLoggedIn ? <Inventory /> : <Navigate to="/admin/login" />}
         />
       </Routes>
     </>
