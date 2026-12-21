@@ -8,7 +8,7 @@ datasource db {
   url = env("DATABASE_URL")
 }
 
-enum PaymentStatus{
+enum OrderStatus{
   Pending
   Paid
   Cancelled
@@ -63,7 +63,7 @@ model Order{
   customer_number String @db.VarChar(20)
   quantity Int
   total_amount Int
-  payment_status PaymentStatus @default(Pending)
+  order_status OrderStatus @default(Pending)
   created_at DateTime @default(now())
   updated_at DateTime @updatedAt
 

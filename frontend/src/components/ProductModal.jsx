@@ -7,6 +7,9 @@ import FormControl from "@mui/material/FormControl";
 import Select from "@mui/material/Select";
 import MenuItem from "@mui/material/MenuItem";
 import Typography from "@mui/material/Typography";
+import Stack from "@mui/material/Stack";
+import Autocomplete from "@mui/material/Autocomplete";
+import TextField from "@mui/material/TextField";
 
 function ProductModal({
   product,
@@ -16,14 +19,21 @@ function ProductModal({
   order,
   onClose,
   onSave,
+  productOptions,
 }) {
-  const [productSizes, setProductSizes] = useState([]);
+  const [productSizes, setProductSizes] = useState(
+    () => order?.availableProductSizes ?? [],
+  );
   const [selectedSizeId, setSelectedSizeId] = useState(
     () => order?.product_size_id || null,
   );
   const [quantity, setQuantity] = useState(() => order?.quantity || 1);
-  const [paymentStatus, setPaymentStatus] = useState(
-    () => order?.payment_status ?? "Pending",
+  const [orderStatus, setOrderStatus] = useState(
+    () => order?.order_status ?? "Pending",
+  );
+
+  const [productName, setProductName] = useState(
+    () => order?.product?.product_name ?? "",
   );
 
   const isEditMode = Boolean(order);
@@ -42,6 +52,7 @@ function ProductModal({
         `${API_URL}/productName/${targetProductName}`,
       );
       setProductSizes(response.data.map((item) => item.product_size));
+      setProductName(targetProductName);
 
       if (isEditMode) {
         setSelectedSizeId(
@@ -101,6 +112,24 @@ function ProductModal({
     ? Number(selectedSize.size_price) * quantity
     : 0;
 
+  const handleProductSelect = async (newProductName) => {
+    setProductName(newProductName);
+    if (!newProductName) {
+      setProductSizes([]);
+      setSelectedSizeId(null);
+      return;
+    }
+    try {
+      const response = await axios.get(
+        `${API_URL}/productName/${newProductName}`,
+      );
+      const sizes = response.data.map((item) => item.product_size);
+      setProductSizes(sizes);
+    } catch (error) {
+      console.error("Failed to fetch product sizes: ", error);
+    }
+  };
+
   return (
     <>
       {!isEditMode && (
@@ -112,6 +141,41 @@ function ProductModal({
       {isVisible ? (
         <>
           <div className={`modal ${isEditMode ? "edit-order-modal" : ""}`}>
+            {isEditMode && (
+              <Box
+                sx={{
+                  gap: 1,
+                  display: "flex",
+                  flexDirection: "column",
+                  p: 0.5,
+                  mt: 3,
+                }}
+              >
+                <Stack spacing={2}>
+                  <Autocomplete
+                    options={productOptions}
+                    value={productName}
+                    inputValue={productName}
+                    onChange={(_, newValue) =>
+                      handleProductSelect(newValue ?? "")
+                    }
+                    onInputChange={(_, newInputValue) =>
+                      setProductName(newInputValue ?? "")
+                    }
+                    renderInput={(params) => (
+                      <TextField
+                        {...params}
+                        placeholder="Product name"
+                        variant="outlined"
+                        fullWidth
+                        size="small"
+                      />
+                    )}
+                  />
+                </Stack>
+              </Box>
+            )}
+
             <MdClose className="close-icon" onClick={handleClose} />
             <h4>Select a size</h4>
             {productSizes.map((option) => (
@@ -121,6 +185,7 @@ function ProductModal({
                   name="size"
                   id={`size-${option.product_size_id}`}
                   value={option.product_size_id}
+                  checked={selectedSizeId === option.product_size_id}
                   onChange={handleSizeChange}
                 />
                 <label htmlFor={`size-${option.product_size_id}`}>
@@ -156,14 +221,14 @@ function ProductModal({
                     id="demo-simple-select-label"
                     sx={{ mb: 2, fontWeight: "bold" }}
                   >
-                    Payment Status
+                    Order Status
                   </Typography>
                   <Select
                     labelId="demo-simple-select-label"
                     id="demo-simple-select"
-                    value={paymentStatus}
-                    label="Payment Status"
-                    onChange={(event) => setPaymentStatus(event.target.value)}
+                    value={orderStatus}
+                    label="Order Status"
+                    onChange={(event) => setOrderStatus(event.target.value)}
                     sx={{ width: 200, mb: 2, alignSelf: "center" }}
                   >
                     {["Pending", "Paid", "Cancelled"].map((status) => (
@@ -180,9 +245,10 @@ function ProductModal({
               className="close-modal-button"
               onClick={() => {
                 const payload = {
+                  product_name: productName,
                   product_size_id: selectedSizeId,
                   quantity: Number(quantity),
-                  payment_status: paymentStatus,
+                  order_status: orderStatus,
                 };
 
                 isEditMode ? onSave(payload) : onPurchase(payload);

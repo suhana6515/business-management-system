@@ -33,7 +33,7 @@ export default function AdminOrderPage() {
   const [order, setOrder] = React.useState([]);
   const [editingOrder, setEditingOrder] = React.useState(null);
   const [filterAnchorEl, setFilterAnchorEl] = React.useState(null);
-  const [filterColumn, setFilterColumn] = React.useState("payment_status");
+  const [filterColumn, setFilterColumn] = React.useState("order_status");
   const [filterValue, setFilterValue] = React.useState("");
   const [query, setQuery] = React.useState("");
 
@@ -53,8 +53,23 @@ export default function AdminOrderPage() {
     setPage(0);
   };
 
-  const handleEditOrder = (order) => {
-    setEditingOrder(order);
+  const handleEditOrder = async (order) => {
+    try {
+      const { data } = await axios.get(
+        `${API_URL}/productName/${order?.product.product_name}`,
+      );
+      const { data: products } = await axios.get(`${API_URL}/products`);
+
+      setEditingOrder({
+        ...order,
+        availableProductSizes: data.map((item) => item.product_size),
+        availableProductNames: [
+          ...new Set(products.map((item) => item.product_name)),
+        ],
+      });
+    } catch (error) {
+      console.error("Failed to fetch product sizes: ", error);
+    }
   };
 
   const handleUpdateOrder = async (updatedFields) => {
@@ -117,8 +132,8 @@ export default function AdminOrderPage() {
 
     if (!filterValue) return true;
 
-    if (filterColumn === "payment_status") {
-      return item.payment_status?.toLowerCase() === filterValue.toLowerCase();
+    if (filterColumn === "order_status") {
+      return item.order_status?.toLowerCase() === filterValue.toLowerCase();
     }
     if (filterColumn === "created_at") {
       return formatDateOnly(item.created_at) === filterValue;
@@ -219,22 +234,23 @@ export default function AdminOrderPage() {
                   label="Column"
                   onChange={handleColumnChange}
                 >
-                  <MenuItem value="payment_status">Payment Status</MenuItem>
+                  <MenuItem value="order_status">Order Status</MenuItem>
                   <MenuItem value="created_at">Created Date</MenuItem>
                   <MenuItem value="updated_at">Updated Date</MenuItem>
                 </Select>
               </FormControl>
-              {filterColumn === "payment_status" ? (
+              {filterColumn === "order_status" ? (
                 <FormControl size="small" fullWidth>
-                  <InputLabel>Payment Status</InputLabel>
+                  <InputLabel>Order Status</InputLabel>
                   <Select
                     value={filterValue}
-                    label="Payment Status"
+                    label="Order Status"
                     onChange={handleFilterValueChange}
                   >
                     <MenuItem value="">All</MenuItem>
                     <MenuItem value="Pending">Pending</MenuItem>
-                    <MenuItem value="Completed">Completed</MenuItem>
+                    <MenuItem value="Paid">Paid</MenuItem>
+                    <MenuItem value="Cancelled">Cancelled</MenuItem>
                   </Select>
                 </FormControl>
               ) : (
@@ -275,12 +291,13 @@ export default function AdminOrderPage() {
                 <TableHead>
                   <TableRow>
                     <TableCell>Order Id</TableCell>
-                    <TableCell>Product</TableCell>
+                    <TableCell>Product Name</TableCell>
+                    <TableCell>Size</TableCell>
                     <TableCell>Name</TableCell>
                     <TableCell>Number</TableCell>
                     <TableCell>Quantity</TableCell>
                     <TableCell>Total</TableCell>
-                    <TableCell>Payment</TableCell>
+                    <TableCell>Status</TableCell>
                     <TableCell>Created Date</TableCell>
                     <TableCell>Updated Date</TableCell>
                     <TableCell>Actions</TableCell>
@@ -292,14 +309,19 @@ export default function AdminOrderPage() {
                     .map((order) => (
                       <TableRow key={order.order_id}>
                         <TableCell>{order.order_code}</TableCell>
+                        <TableCell>{order.product.product_name}</TableCell>
                         <TableCell>{order.product_size?.size_name}</TableCell>
                         <TableCell>{order.customer_name}</TableCell>
                         <TableCell>{order.customer_number}</TableCell>
                         <TableCell>{order.quantity}</TableCell>
                         <TableCell>{order.total_amount}</TableCell>
-                        <TableCell>{order.payment_status}</TableCell>
-                        <TableCell>{order.created_at}</TableCell>
-                        <TableCell>{order.updated_at}</TableCell>
+                        <TableCell>{order.order_status}</TableCell>
+                        <TableCell>
+                          {formatDateOnly(order.created_at)}
+                        </TableCell>
+                        <TableCell>
+                          {formatDateOnly(order.updated_at)}
+                        </TableCell>
                         <TableCell sx={{ alignItems: "center" }}>
                           <IconButton
                             size="large"
@@ -337,6 +359,7 @@ export default function AdminOrderPage() {
         {editingOrder && (
           <ProductModal
             order={editingOrder}
+            productOptions={editingOrder.availableProductNames}
             onSave={handleUpdateOrder}
             onClose={() => setEditingOrder(null)}
           />

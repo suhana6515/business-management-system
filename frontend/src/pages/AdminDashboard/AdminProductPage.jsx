@@ -34,7 +34,6 @@ import DialogContent from "@mui/material/DialogContent";
 import DialogContentText from "@mui/material/DialogContentText";
 import DialogActions from "@mui/material/DialogActions";
 import DeleteIcon from "@mui/icons-material/Delete";
-import EditIcon from "@mui/icons-material/Edit";
 import Autocomplete from "@mui/material/Autocomplete";
 import Stack from "@mui/material/Stack";
 
@@ -191,17 +190,6 @@ export default function Inventory() {
       console.error("Failed to delete the product: ", error);
       toast.error("Failed to delete the product. Please try again.");
     }
-  };
-
-  const handleEditProduct = async (product) => {
-    setEditingProduct(product.product_id);
-    setProductName(product.product_name);
-    setSelectedProductSize(product.product_size_id);
-    setImage(null);
-    setPreview(`${API_URL}${product.image_url}`);
-    setValue(product.top_picks ? "Yes" : "No");
-    setError({});
-    setOpen(true);
   };
 
   const resetForm = () => {
@@ -372,7 +360,9 @@ export default function Inventory() {
                     <Stack spacing={2}>
                       <Autocomplete
                         freeSolo
-                        options={product.map((item) => item.product_name)}
+                        options={[
+                          ...new Set(product.map((item) => item.product_name)),
+                        ]}
                         value={productName}
                         inputValue={productName}
                         onChange={(_, newValue) =>
@@ -602,13 +592,6 @@ export default function Inventory() {
                             </Button>
                           </DialogActions>
                         </Dialog>
-
-                        <IconButton
-                          size="large"
-                          onClick={() => handleEditProduct(p)}
-                        >
-                          {<EditIcon sx={{ color: "black" }} />}
-                        </IconButton>
                       </TableCell>
                     </TableRow>
                   ))}

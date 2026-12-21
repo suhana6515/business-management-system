@@ -52,7 +52,7 @@ export const createOrder = async (req, res) => {
         throw new Error("Product size not found.");
       }
 
-      const stockUpdate = await tx.product.updateMany({
+      const stockUpdate = await tx.product_Quantity.updateMany({
         where: {
           product_id: productId,
           quantity: {
@@ -88,8 +88,8 @@ export const createOrder = async (req, res) => {
           customer_number,
           quantity: orderQuantity,
           total_amount,
-          created_at: getNepaliNow(),
           product_size_id: sizeId,
+          created_at: getNepaliNow(),
           updated_at: getNepaliNow(),
         },
       });
@@ -127,8 +127,9 @@ export const getOrder = async (req, res) => {
 
 export const updateOrder = async (req, res) => {
   try {
-    const { product_size_id, quantity, payment_status } = req.body;
-
+    const orderId = Number(req.params.id);
+    const { product_name, product_size_id, quantity, order_status } = req.body;
+    const sizeId = Number(product_size_id);
     const newQuantity = Number(quantity);
 
     if (!Number.isInteger(newQuantity) || newQuantity <= 0) {
@@ -137,59 +138,68 @@ export const updateOrder = async (req, res) => {
 
     const updatedOrder = await prisma.$transaction(async (tx) => {
       const existingOrder = await tx.order.findUnique({
-        where: { order_id: Number(req.params.id) },
+        where: { order_id: orderId },
       });
 
       if (!existingOrder) {
         return res.status(400).json({ message: "Order not found" });
       }
 
-      const size = await prisma.product_Size.findUnique({
+      const targetProduct = await tx.product.findUnique({
         where: {
-          product_size_id: Number(product_size_id),
+          product_name_product_size_id: {
+            product_name,
+            product_size_id: sizeId,
+          },
         },
       });
+
+      if (!targetProduct) {
+        throw new Error("Product and size combination not found.");
+      }
+
+      const size = await prisma.product_Size.findUnique({
+        where: {
+          product_size_id: sizeId,
+        },
+      });
+
       if (!size) {
         return res.status(404).json({
           message: "Product size not found",
         });
       }
 
-      const difference = newQuantity - existingOrder.quantity;
+      const status = order_status ?? existingOrder.order_status;
+      const oldOrderStock = existingOrder.order_status !== "Cancelled";
+      const newOrderStock = status !== "Cancelled";
 
-      if (difference > 0) {
-        const product = await tx.product.findUnique({
-          where: { product_id: existingOrder.product_id },
-        });
-
-        if (product.quantity < difference) {
-          return res
-            .status(400)
-            .json({ message: "Insufficient product quantity available." });
-        }
-        await tx.product.update({
+      if (oldOrderStock) {
+        await tx.product_Quantity.updateMany({
           where: {
             product_id: existingOrder.product_id,
           },
-          data: {
-            quantity: {
-              decrement: difference,
-            },
-          },
-        });
-      } else if (difference < 0) {
-        await tx.product.update({
-          where: { product_id: existingOrder.product_id },
-          data: { quantity: { increment: Math.abs(difference) } },
+          data: { quantity: { increment: existingOrder.quantity } },
         });
       }
-      return await tx.order.update({
-        where: { order_id: Number(req.params.id) },
+      if (newOrderStock) {
+        await tx.product_Quantity.updateMany({
+          where: {
+            product_id: targetProduct.product_id,
+            quantity: { gte: newQuantity },
+          },
+          data: { quantity: { decrement: newQuantity } },
+        });
+      }
+
+      return tx.order.update({
+        where: { order_id: orderId },
         data: {
-          product_size_id: Number(product_size_id),
-          quantity: Number(quantity),
-          total_amount: size.size_price * Number(quantity),
-          payment_status: payment_status,
+          product_id: targetProduct.product_id,
+          product_size_id: sizeId,
+          quantity: newQuantity,
+          total_amount: size.size_price * newQuantity,
+          order_status: status,
         },
         include: { product: true, product_size: true },
       });
@@ -201,5 +211,9 @@ export const updateOrder = async (req, res) => {
     });
   } catch (error) {
     console.error("Failed to update the order: ", error);
+    return res.status(400).json({
+      success: false,
+      message: error.message,
+    });
   }
 };
