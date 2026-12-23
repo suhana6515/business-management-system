@@ -22,10 +22,10 @@ import Popover from "@mui/material/Popover";
 import { API_URL } from "../../api";
 import axios from "axios";
 import Box from "@mui/material/Box";
-import AdminNavBar from "./AdminNavBar";
 import Typography from "@mui/material/Typography";
 import AdminSidebar from "./AdminSidebar";
 import { useAuth } from "../../context/AuthContext";
+import SearchBar from "../../components/SearchBar";
 
 export default function AdminOrderPage() {
   const [page, setPage] = React.useState(0);
@@ -171,7 +171,11 @@ export default function AdminOrderPage() {
   return (
     <>
       <div>
-        <AdminNavBar query={query} onSearchChange={handleSearchChange} />
+        <SearchBar
+          query={query}
+          onSearchChange={handleSearchChange}
+          placeholder="Search orders..."
+        />
         <AdminSidebar />
       </div>
 

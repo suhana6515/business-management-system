@@ -1,15 +1,20 @@
 import * as React from "react";
 import Box from "@mui/material/Box";
-import AdminNavBar from "./AdminNavBar";
 import Card from "@mui/material/Card";
 import CardContent from "@mui/material/CardContent";
 import Typography from "@mui/material/Typography";
 import AdminSidebar from "./AdminSidebar";
 import { API_URL } from "../../api";
 import axios from "axios";
+import SearchBar from "../../components/SearchBar";
 
 export default function AdminDashboardPage() {
   const [stats, getStats] = React.useState(0);
+  const [query, setQuery] = React.useState("");
+
+  const handleSearchChange = (newQuery) => {
+    setQuery(newQuery);
+  };
 
   React.useEffect(() => {
     async function fetchStatistics() {
@@ -26,7 +31,11 @@ export default function AdminDashboardPage() {
   return (
     <>
       <div>
-        <AdminNavBar />
+        <SearchBar
+          query={query}
+          onSearchChange={handleSearchChange}
+          placeholder="Search orders..."
+        />
         <AdminSidebar />
       </div>
 

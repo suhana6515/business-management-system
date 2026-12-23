@@ -1,6 +1,5 @@
 import * as React from "react";
 import Box from "@mui/material/Box";
-import AdminNavBar from "../AdminDashboard/AdminNavBar";
 import AdminSideBar from "../AdminDashboard/AdminSidebar";
 import Button from "@mui/material/Button";
 import AddIcon from "@mui/icons-material/Add";
@@ -37,6 +36,7 @@ import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
 import Autocomplete from "@mui/material/Autocomplete";
 import Stack from "@mui/material/Stack";
+import SearchBar from "../../components/SearchBar";
 
 export default function Inventory() {
   const [open, setOpen] = React.useState(false);
@@ -52,8 +52,13 @@ export default function Inventory() {
   const [deleteTarget, setDeleteTarget] = React.useState(null);
   const [page, setPage] = React.useState(0);
   const [rowsPerPage, setRowsPerPage] = React.useState(5);
+  const [query, setQuery] = React.useState("");
 
   const { token } = useAuth();
+
+  const handleSearchChange = (newQuery) => {
+    setQuery(newQuery);
+  };
 
   const selectedSize =
     selectedProductSize === ""
@@ -235,8 +240,12 @@ export default function Inventory() {
   return (
     <>
       <div>
+        <SearchBar
+          query={query}
+          onSearchChange={handleSearchChange}
+          placeholder="Search orders..."
+        />
         <AdminSideBar />
-        <AdminNavBar />
       </div>
 
       <div>

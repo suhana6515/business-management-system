@@ -44,37 +44,40 @@ const StyledInputBase = styled(InputBase)(({ theme }) => ({
   },
 }));
 
-export default function PrimarySearchAppBar({ query, onSearchChange }) {
+export default function SearchBar({ query, onSearchChange }) {
   return (
-    <Box sx={{ flexGrow: 1, marginTop: "20px" }}>
-      <AppBar
-        position="static"
-        sx={{
-          backgroundColor: "transparent",
-          color: "black",
-          boxShadow: "none",
-        }}
-      >
-        <Toolbar
+    <>
+      <Box sx={{ flexGrow: 1, marginTop: "20px" }}>
+        <AppBar
+          position="static"
           sx={{
-            display: "flex",
-            justifyContent: "right",
+            backgroundColor: "transparent",
+            color: "black",
+            boxShadow: "none",
           }}
         >
-          <Search>
-            <SearchIconWrapper>
-              <SearchIcon />
-            </SearchIconWrapper>
-            <StyledInputBase
-              placeholder="Search…"
-              inputProps={{ "aria-label": "search" }}
-              value={query}
-              onChange={(e) => onSearchChange(e.target.value)}
-            />
-            <Divider />
-          </Search>
-        </Toolbar>
-      </AppBar>
-    </Box>
+          <Toolbar
+            sx={{
+              display: "flex",
+              justifyContent: "right",
+            }}
+          >
+            <Search>
+              <SearchIconWrapper>
+                <SearchIcon />
+              </SearchIconWrapper>
+              <StyledInputBase
+                placeholder="Search…"
+                inputProps={{ "aria-label": "search" }}
+                value={query}
+                onChange={(e) => onSearchChange(e.target.value)}
+              />
+              <Divider />
+            </Search>
+          </Toolbar>
+        </AppBar>
+      </Box>
+      ;
+    </>
   );
 }
