@@ -80,27 +80,40 @@ export const deleteProduct = async (req, res) => {
 
 export const updateProduct = async (req, res) => {
   try {
-    const { product_name, product_size_id, quantity, top_picks } = req.body;
+    const { product_name, product_size_id, top_picks, quantity } = req.body;
     const data = {
       product_name,
       product_size_id: Number(product_size_id),
-      quantity: Number(quantity),
       top_picks: top_picks === "true",
     };
+
     if (req.file) {
       data.image_url = `/uploads/${req.file.filename}`;
     }
+
+    if (quantity !== undefined) {
+      const parsedQuantity = Number(quantity);
+
+      if (
+        quantity === "" ||
+        !Number.isInteger(parsedQuantity) ||
+        parsedQuantity < 0
+      ) {
+        return res.status(400).json({ message: "Invalid quantity." });
+      }
+
+      data.product_quantity = {
+        upsert: {
+          create: { quantity: parsedQuantity },
+          update: { quantity: parsedQuantity },
+        },
+      };
+    }
+
     const updatedProduct = await prisma.product.update({
       where: { product_id: Number(req.params.id) },
+      data,
       include: { product_quantity: true, product_size: true },
-      data: {
-        product_quantity: {
-          upsert: {
-            create: { quantity: Number(req.body.quantity) },
-            update: { quantity: Number(req.body.quantity) },
-          },
-        },
-      },
     });
     return res.status(200).json({
       success: true,
