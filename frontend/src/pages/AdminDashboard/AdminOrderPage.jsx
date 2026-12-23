@@ -35,9 +35,13 @@ export default function AdminOrderPage() {
   const [filterAnchorEl, setFilterAnchorEl] = React.useState(null);
   const [filterColumn, setFilterColumn] = React.useState("order_status");
   const [filterValue, setFilterValue] = React.useState("");
+  const [fromDate, setFromDate] = React.useState("");
+  const [toDate, setToDate] = React.useState("");
   const [query, setQuery] = React.useState("");
 
   const { token } = useAuth();
+
+  const hasActiveFilter = Boolean(filterValue || fromDate || toDate);
 
   const handleSearchChange = (newQuery) => {
     setQuery(newQuery);
@@ -103,6 +107,8 @@ export default function AdminOrderPage() {
   const handleColumnChange = (event) => {
     setFilterColumn(event.target.value);
     setFilterValue("");
+    setFromDate("");
+    setToDate("");
     setPage(0);
   };
 
@@ -113,6 +119,8 @@ export default function AdminOrderPage() {
 
   const handleClearFilter = () => {
     setFilterValue("");
+    setFromDate("");
+    setToDate("");
     setPage(0);
   };
 
@@ -130,16 +138,18 @@ export default function AdminOrderPage() {
 
     if (!matchesSearch) return false;
 
-    if (!filterValue) return true;
-
     if (filterColumn === "order_status") {
+      if (!filterValue) return true;
       return item.order_status?.toLowerCase() === filterValue.toLowerCase();
     }
-    if (filterColumn === "created_at") {
-      return formatDateOnly(item.created_at) === filterValue;
-    }
-    if (filterColumn === "updated_at") {
-      return formatDateOnly(item.updated_at) === filterValue;
+    if (filterColumn === "created_at" || filterColumn === "updated_at") {
+      if (!fromDate && !toDate) return true;
+
+      const itemDate = formatDateOnly(item[filterColumn]);
+      if (!itemDate) return false;
+      if (fromDate && itemDate < fromDate) return false;
+      if (toDate && itemDate > toDate) return false;
+      return true;
     }
     return true;
   });
@@ -156,7 +166,7 @@ export default function AdminOrderPage() {
       }
     }
     fetchOrder();
-  }, []);
+  }, [token]);
 
   return (
     <>
@@ -207,7 +217,7 @@ export default function AdminOrderPage() {
             </Typography>
           </div>
           <IconButton onClick={handleOpenFilter}>
-            <Badge color="primary" variant="dot" invisible={!filterValue}>
+            <Badge color="primary" variant="dot" invisible={!hasActiveFilter}>
               <FilterListIcon />
             </Badge>
           </IconButton>
@@ -254,18 +264,38 @@ export default function AdminOrderPage() {
                   </Select>
                 </FormControl>
               ) : (
-                <TextField
-                  label="Select Date"
-                  type="date"
-                  size="small"
-                  fullWidth
-                  value={filterValue}
-                  onChange={handleFilterValueChange}
-                  slotProps={{ inputLabel: { shrink: true } }}
-                />
+                <Box sx={{ display: "flex", gap: 1, flexDirection: "row" }}>
+                  <TextField
+                    label="From"
+                    type="date"
+                    size="small"
+                    fullWidth
+                    value={fromDate}
+                    onChange={(e) => {
+                      setFromDate(e.target.value);
+                      setPage(0);
+                    }}
+                    slotProps={{ inputLabel: { shrink: true } }}
+                  />
+                  <TextField
+                    label="To"
+                    type="date"
+                    size="small"
+                    fullWidth
+                    value={toDate}
+                    onChange={(e) => {
+                      setToDate(e.target.value);
+                      setPage(0);
+                    }}
+                    slotProps={{
+                      inputLabel: { shrink: true },
+                      htmlInput: { min: fromDate || undefined },
+                    }}
+                  />
+                </Box>
               )}
 
-              {filterValue && (
+              {hasActiveFilter && (
                 <Button
                   variant="outlined"
                   size="small"
