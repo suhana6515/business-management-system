@@ -22,6 +22,7 @@ export default function AdminOrderPage() {
   const [fromDate, setFromDate] = React.useState("");
   const [toDate, setToDate] = React.useState("");
   const [query, setQuery] = React.useState("");
+  const [isLoading, setIsLoading] = React.useState(true);
 
   const { token } = useAuth();
 
@@ -53,7 +54,7 @@ export default function AdminOrderPage() {
     {
       id: "product_name",
       label: "Product Name",
-      render: (row) => row.product_name,
+      render: (row) => row.product?.product_name,
     },
     {
       id: "product_size",
@@ -210,6 +211,8 @@ export default function AdminOrderPage() {
 
   React.useEffect(() => {
     async function fetchOrder() {
+      setIsLoading(true);
+
       try {
         const response = await axios.get(`${API_URL}/getOrder`, {
           headers: { Authorization: `Bearer ${token}` },
@@ -217,6 +220,8 @@ export default function AdminOrderPage() {
         setOrder(response.data.order);
       } catch (error) {
         console.error("Failed to fetch orders: ", error);
+      } finally {
+        setIsLoading(false);
       }
     }
     fetchOrder();
@@ -293,8 +298,9 @@ export default function AdminOrderPage() {
           columns={filterRows}
           rowsPerPage={rowsPerPage}
           handleChangePage={handleChangePage}
-          getRowId={(row) => row.product_id}
+          getRowId={(row) => row.order_id}
           handleChangeRowsPerPage={handleChangeRowsPerPage}
+          isLoading={isLoading}
         />
 
         {editingOrder && (

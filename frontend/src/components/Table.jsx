@@ -1,5 +1,4 @@
 import Paper from "@mui/material/Paper";
-import Skeleton from "@mui/material/Skeleton";
 import Table from "@mui/material/Table";
 import TableBody from "@mui/material/TableBody";
 import TableCell from "@mui/material/TableCell";
@@ -7,6 +6,7 @@ import TableContainer from "@mui/material/TableContainer";
 import TableHead from "@mui/material/TableHead";
 import TablePagination from "@mui/material/TablePagination";
 import TableRow from "@mui/material/TableRow";
+import DataSkeleton from "./DataSkeleton";
 
 export default function TableData({
   filteredProducts,
@@ -17,6 +17,7 @@ export default function TableData({
   handleChangeRowsPerPage,
   columns,
   getRowId,
+  isLoading,
 }) {
   const activeData =
     (filteredProducts?.length > 0 ? filteredProducts : filteredOrders) || [];
@@ -40,12 +41,15 @@ export default function TableData({
               </TableRow>
             </TableHead>
             <TableBody>
-              {activeData.length === 0 ? (
+              {isLoading ? (
+                <DataSkeleton
+                  rowCounts={rowsPerPage}
+                  colSpan={columns.length}
+                />
+              ) : !activeData || activeData.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={7}>
-                    <Skeleton sx={{ width: "800", m: 3 }} />
-                    <Skeleton sx={{ width: "800", m: 3 }} animation="wave" />
-                    <Skeleton sx={{ width: "800", m: 3 }} animation={false} />
+                  <TableCell align="center" colSpan={columns.length}>
+                    No Data Found
                   </TableCell>
                 </TableRow>
               ) : (

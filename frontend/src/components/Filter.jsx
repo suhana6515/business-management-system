@@ -118,28 +118,32 @@ export default function Filter({
               />
             </Box>
           ) : (
-            <Box sx={{ display: "flex", gap: 1, flexDirection: "row" }}>
-              <TextField
-                label="From"
-                type="date"
-                size="small"
-                fullWidth
-                value={fromDate}
-                onChange={onFromDateChange}
-                slotProps={{ inputLabel: { shrink: true } }}
-              />
-              <TextField
-                label="To"
-                type="date"
-                size="small"
-                fullWidth
-                value={toDate}
-                onChange={onToDateChange}
-                slotProps={{
-                  inputLabel: { shrink: true },
-                  htmlInput: { min: fromDate || undefined },
-                }}
-              />
+            <Box sx={{ display: "flex", gap: 1, flexDirection: "column" }}>
+              <Box
+                sx={{ display: "flex", flexDirection: "row", gap: 1, flex: 1 }}
+              >
+                <TextField
+                  label="From"
+                  type="date"
+                  size="small"
+                  fullWidth
+                  value={fromDate}
+                  onChange={onFromDateChange}
+                  slotProps={{ inputLabel: { shrink: true } }}
+                />
+                <TextField
+                  label="To"
+                  type="date"
+                  size="small"
+                  fullWidth
+                  value={toDate}
+                  onChange={onToDateChange}
+                  slotProps={{
+                    inputLabel: { shrink: true },
+                    htmlInput: { min: fromDate || undefined },
+                  }}
+                />
+              </Box>
               {hasActiveFilter && (
                 <Button variant="outlined" size="small" onClick={onClearFilter}>
                   Clear Filter

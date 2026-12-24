@@ -41,6 +41,7 @@ export default function AdminProductPage() {
   const [query, setQuery] = React.useState("");
   const [selectedProduct, setSelectedProduct] = React.useState(null);
   const [actionType, setActionType] = React.useState("add");
+  const [isLoading, setIsLoading] = React.useState(true);
 
   const filterColumns = [
     {
@@ -133,6 +134,8 @@ export default function AdminProductPage() {
 
   const handleSearchChange = (newQuery) => {
     setQuery(newQuery);
+
+    setPage(0);
   };
 
   const handleColumnChange = (event) => {
@@ -299,6 +302,7 @@ export default function AdminProductPage() {
 
   React.useEffect(() => {
     async function fetchProduct() {
+      setIsLoading(true);
       try {
         const [productResponse, sizeResponse] = await Promise.all([
           await axios.get(`${API_URL}/products`),
@@ -308,6 +312,8 @@ export default function AdminProductPage() {
         setProductSize(sizeResponse.data);
       } catch (error) {
         console.error(error);
+      } finally {
+        setIsLoading(false);
       }
     }
     fetchProduct();
@@ -526,6 +532,7 @@ export default function AdminProductPage() {
           handleChangePage={handleChangePage}
           getRowId={(row) => row.product_id}
           handleChangeRowsPerPage={handleChangeRowsPerPage}
+          isLoading={isLoading}
         />
       </Box>
     </>
