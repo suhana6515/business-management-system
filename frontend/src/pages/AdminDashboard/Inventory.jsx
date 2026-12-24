@@ -5,37 +5,24 @@ import Modal from "@mui/material/Modal";
 import Fade from "@mui/material/Fade";
 import Button from "@mui/material/Button";
 import Typography from "@mui/material/Typography";
-import AdminNavBar from "./AdminNavBar";
 import AdminSidebar from "./AdminSidebar";
-import FormControl from "@mui/material/FormControl";
-import Select from "@mui/material/Select";
-import MenuItem from "@mui/material/MenuItem";
 import TextField from "@mui/material/TextField";
 import axios from "axios";
 import { API_URL } from "../../api";
 import { useAuth } from "../../context/AuthContext";
-import TablePagination from "@mui/material/TablePagination";
-import TableBody from "@mui/material/TableBody";
-import TableContainer from "@mui/material/TableContainer";
-import Table from "@mui/material/Table";
-import TableHead from "@mui/material/TableHead";
-import TableRow from "@mui/material/TableRow";
-import TableCell from "@mui/material/TableCell";
-import Paper from "@mui/material/Paper";
 import { toast } from "react-toastify";
-import DeleteIcon from "@mui/icons-material/Delete";
-import EditIcon from "@mui/icons-material/Edit";
+import CloseIcon from "@mui/icons-material/Close";
+import InputAdornment from "@mui/material/InputAdornment";
+import SearchBar from "../../components/SearchBar";
+import Filter from "../../components/Filter";
 import IconButton from "@mui/material/IconButton";
 import Dialog from "@mui/material/Dialog";
 import DialogContent from "@mui/material/DialogContent";
 import DialogContentText from "@mui/material/DialogContentText";
 import DialogActions from "@mui/material/DialogActions";
-import Badge from "@mui/material/Badge";
-import Popover from "@mui/material/Popover";
-import FilterListIcon from "@mui/icons-material/FilterList";
-import InputLabel from "@mui/material/InputLabel";
-import CloseIcon from "@mui/icons-material/Close";
-import InputAdornment from "@mui/material/InputAdornment";
+import DeleteIcon from "@mui/icons-material/Delete";
+import EditIcon from "@mui/icons-material/Edit";
+import TableData from "../../components/Table";
 
 export default function AdminProductPage() {
   const { token } = useAuth();
@@ -48,7 +35,6 @@ export default function AdminProductPage() {
   const [quantity, setQuantity] = React.useState(1);
   const [error, setError] = React.useState({});
   const [deleteTarget, setDeleteTarget] = React.useState(null);
-  const [filterAnchorEl, setFilterAnchorEl] = React.useState(null);
   const [filterColumn, setFilterColumn] = React.useState("size_name");
   const [filterValue, setFilterValue] = React.useState("");
   const [filterOperator, setFilterOperator] = React.useState("=");
@@ -56,18 +42,97 @@ export default function AdminProductPage() {
   const [selectedProduct, setSelectedProduct] = React.useState(null);
   const [actionType, setActionType] = React.useState("add");
 
-  const numberColumn = Array.from({ length: 20 }, (_, i) => i + 1);
+  const filterColumns = [
+    {
+      value: "size_name",
+      label: "Size",
+      type: "select",
+      options: [
+        ...new Set(productSize.map((size) => size.size_name).filter(Boolean)),
+      ].map((size) => ({ value: size, label: size })),
+    },
+    {
+      value: "top_picks",
+      label: "Top Picks",
+      type: "select",
+      options: [
+        { value: "Yes", label: "Yes" },
+        { value: "No", label: "No" },
+      ],
+    },
+    {
+      value: "quantity",
+      label: "Quantity",
+      type: "number",
+    },
+  ];
+
+  const filterRows = [
+    {
+      id: "product_name",
+      label: "Product Name",
+      render: (row) => row.product_name,
+    },
+    { id: "product_id", label: "ID", render: (row) => row.product_id },
+    {
+      id: "product_size",
+      label: "Product Size",
+      render: (row) => row.product_size?.size_name ?? "-",
+    },
+    {
+      id: "size_price",
+      label: "Price",
+      render: (row) => row.product_size?.size_price ?? "-",
+    },
+    {
+      id: "quantity",
+      label: "Quantity",
+      render: (row) => row.product_quantity?.quantity ?? 0,
+    },
+    {
+      id: "top_picks",
+      label: "Top Picks",
+      render: (row) => (row.top_picks ? "Yes" : "No"),
+    },
+    {
+      id: "actions",
+      label: "Actions",
+      render: (row) => (
+        <Box sx={{ display: "flex", gap: 1 }}>
+          <IconButton size="large" onClick={() => setDeleteTarget(row)}>
+            {<DeleteIcon sx={{ color: "black" }} />}
+          </IconButton>
+          <Dialog
+            open={deleteTarget !== null}
+            keepMounted
+            onClose={() => setDeleteTarget(null)}
+          >
+            <DialogContent>
+              <DialogContentText>
+                Are you sure you want to delete this product? This action cannot
+                be undone.
+              </DialogContentText>
+            </DialogContent>
+            <DialogActions>
+              <Button onClick={() => setDeleteTarget(null)}>No</Button>
+              <Button
+                onClick={() => handleDeleteProduct(deleteTarget.product_id)}
+              >
+                Yes
+              </Button>
+            </DialogActions>
+          </Dialog>
+
+          <IconButton size="large" onClick={() => handleEditProduct(row)}>
+            {<EditIcon sx={{ color: "black" }} />}
+          </IconButton>
+        </Box>
+      ),
+    },
+  ];
 
   const handleSearchChange = (newQuery) => {
     setQuery(newQuery);
-  };
-
-  const handleOpenFilter = (event) => {
-    setFilterAnchorEl(event.currentTarget);
-  };
-
-  const handleCloseFilter = () => {
-    setFilterAnchorEl(null);
   };
 
   const handleColumnChange = (event) => {
@@ -251,8 +316,12 @@ export default function AdminProductPage() {
   return (
     <>
       <div>
+        <SearchBar
+          query={query}
+          onSearchChange={handleSearchChange}
+          placeholder="Search orders..."
+        />
         <AdminSidebar />
-        <AdminNavBar query={query} onSearchChange={handleSearchChange} />
       </div>
       <div>
         <Box
@@ -439,224 +508,25 @@ export default function AdminProductPage() {
           >
             Available Products
           </Typography>
-          <IconButton onClick={handleOpenFilter}>
-            <Badge color="primary" variant="dot" invisible={!filterValue}>
-              <FilterListIcon />
-            </Badge>
-          </IconButton>
-          <Popover
-            open={Boolean(filterAnchorEl)}
-            anchorEl={filterAnchorEl}
-            onClose={handleCloseFilter}
-            anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
-            transformOrigin={{ vertical: "top", horizontal: "right" }}
-          >
-            <Box
-              sx={{
-                p: 2.5,
-                display: "flex",
-                flexDirection: "column",
-                gap: 2,
-                minWidth: 260,
-              }}
-            >
-              <FormControl size="small" fullWidth>
-                <InputLabel>Column</InputLabel>
-                <Select
-                  value={filterColumn}
-                  label="Column"
-                  onChange={handleColumnChange}
-                >
-                  <MenuItem value="size_name">Product Size</MenuItem>
-                  <MenuItem value="top_picks">Top Picks</MenuItem>
-                  <MenuItem value="quantity">Quantity</MenuItem>
-                </Select>
-              </FormControl>
-              {filterColumn === "size_name" && (
-                <FormControl size="small" fullWidth>
-                  <InputLabel>Product Size</InputLabel>
-                  <Select
-                    value={filterValue}
-                    label="Product Size"
-                    onChange={handleFilterValueChange}
-                  >
-                    {productSize.map((size) => (
-                      <MenuItem
-                        key={size.product_size_id}
-                        value={size.size_name}
-                      >
-                        {size.size_name}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                </FormControl>
-              )}
-
-              {filterColumn === "top_picks" && (
-                <FormControl size="small" fullWidth>
-                  <InputLabel>Top Picks</InputLabel>
-                  <Select
-                    value={filterValue}
-                    label="Top Picks"
-                    onChange={handleFilterValueChange}
-                  >
-                    <MenuItem value="">All</MenuItem>
-                    <MenuItem value="Yes">Yes</MenuItem>
-                    <MenuItem value="No">No</MenuItem>
-                  </Select>
-                </FormControl>
-              )}
-              <Box sx={{ display: "flex", gap: 1.5 }}>
-                {filterColumn === "quantity" && (
-                  <FormControl size="small" fullWidth>
-                    <InputLabel>Operator</InputLabel>
-                    <Select
-                      value={filterOperator}
-                      label="Operator"
-                      onChange={handleOperatorChange}
-                    >
-                      <MenuItem value="=">"="</MenuItem>
-                      <MenuItem value="<">&lt;</MenuItem>
-                      <MenuItem value=">">&gt;</MenuItem>
-                    </Select>
-                  </FormControl>
-                )}
-
-                {filterColumn === "quantity" && (
-                  <FormControl size="small" fullWidth>
-                    <InputLabel>Quantity</InputLabel>
-                    <Select
-                      value={filterValue}
-                      label="Quantity"
-                      onChange={handleFilterValueChange}
-                    >
-                      {numberColumn.map((num) => (
-                        <MenuItem key={num} value={num}>
-                          {num}
-                        </MenuItem>
-                      ))}
-                    </Select>
-                  </FormControl>
-                )}
-              </Box>
-
-              {filterValue && (
-                <Button
-                  variant="outlined"
-                  size="small"
-                  onClick={handleClearFilter}
-                >
-                  Clear Filter
-                </Button>
-              )}
-            </Box>
-          </Popover>
+          <Filter
+            columns={filterColumns}
+            filterColumn={filterColumn}
+            filterValue={filterValue}
+            onColumnChange={handleColumnChange}
+            onFilterValueChange={handleFilterValueChange}
+            onClearFilter={handleClearFilter}
+            onOperatorChange={handleOperatorChange}
+          />
         </Box>
-
-        {filteredProducts.length === 0 ? (
-          <p className="state-message">No Data Found</p>
-        ) : (
-          <Paper
-            elevation={0}
-            sx={{
-              mb: 2,
-            }}
-          >
-            <TableContainer sx={{ overflowX: "auto" }}>
-              <Table sx={{ minWidth: 650 }}>
-                <TableHead>
-                  <TableRow>
-                    <TableCell>Product Name</TableCell>
-                    <TableCell>ID</TableCell>
-                    <TableCell>Size</TableCell>
-                    <TableCell>Price</TableCell>
-                    <TableCell>Quantity</TableCell>
-                    <TableCell>Top Picks</TableCell>
-                    <TableCell>Actions</TableCell>
-                  </TableRow>
-                </TableHead>
-                <TableBody>
-                  {filteredProducts
-                    .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
-                    .map((product) => (
-                      <TableRow key={product.product_id}>
-                        <TableCell>{product.product_name}</TableCell>
-                        <TableCell>{product.product_id}</TableCell>
-                        <TableCell>
-                          {product.product_size?.size_name ?? "-"}
-                        </TableCell>
-                        <TableCell>
-                          {product.product_size?.size_price ?? "-"}
-                        </TableCell>
-                        <TableCell>
-                          {product.product_quantity?.quantity ?? 0}
-                        </TableCell>
-                        <TableCell>
-                          {product.top_picks ? "Yes" : "No"}
-                        </TableCell>
-                        <TableCell sx={{ alignItems: "center" }}>
-                          <IconButton
-                            size="large"
-                            onClick={() => setDeleteTarget(product)}
-                          >
-                            {<DeleteIcon sx={{ color: "black" }} />}
-                          </IconButton>
-                          <Dialog
-                            open={deleteTarget !== null}
-                            keepMounted
-                            onClose={() => setDeleteTarget(null)}
-                          >
-                            <DialogContent>
-                              <DialogContentText>
-                                Are you sure you want to delete this product?
-                                This action cannot be undone.
-                              </DialogContentText>
-                            </DialogContent>
-                            <DialogActions>
-                              <Button onClick={() => setDeleteTarget(null)}>
-                                No
-                              </Button>
-                              <Button
-                                onClick={() =>
-                                  handleDeleteProduct(deleteTarget.product_id)
-                                }
-                              >
-                                Yes
-                              </Button>
-                            </DialogActions>
-                          </Dialog>
-                          <IconButton
-                            size="large"
-                            onClick={() => handleEditProduct(product)}
-                          >
-                            {<EditIcon sx={{ color: "black" }} />}
-                          </IconButton>
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                </TableBody>
-              </Table>
-            </TableContainer>
-
-            <TablePagination
-              rowsPerPageOptions={[5, 10, 25]}
-              component="div"
-              count={filteredProducts.length}
-              rowsPerPage={rowsPerPage}
-              page={page}
-              onPageChange={handleChangePage}
-              onRowsPerPageChange={handleChangeRowsPerPage}
-              sx={{
-                borderTop: "1px solid #eee",
-                ".MuiTablePagination-selectLabel, .MuiTablePagination-displayedRows":
-                  {
-                    fontSize: "13px",
-                    color: "#777",
-                  },
-              }}
-            />
-          </Paper>
-        )}
+        <TableData
+          filteredProducts={filteredProducts}
+          page={page}
+          columns={filterRows}
+          rowsPerPage={rowsPerPage}
+          handleChangePage={handleChangePage}
+          getRowId={(row) => row.product_id}
+          handleChangeRowsPerPage={handleChangeRowsPerPage}
+        />
       </Box>
     </>
   );

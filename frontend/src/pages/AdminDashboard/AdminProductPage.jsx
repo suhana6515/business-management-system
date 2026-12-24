@@ -19,14 +19,10 @@ import FormLabel from "@mui/material/FormLabel";
 import RadioGroup from "@mui/material/RadioGroup";
 import FormControlLabel from "@mui/material/FormControlLabel";
 import Radio from "@mui/material/Radio";
-import TablePagination from "@mui/material/TablePagination";
-import TableCell from "@mui/material/TableCell";
-import TableRow from "@mui/material/TableRow";
-import TableBody from "@mui/material/TableBody";
-import TableContainer from "@mui/material/TableContainer";
-import Table from "@mui/material/Table";
-import Paper from "@mui/material/Paper";
-import TableHead from "@mui/material/TableHead";
+import Autocomplete from "@mui/material/Autocomplete";
+import Stack from "@mui/material/Stack";
+import SearchBar from "../../components/SearchBar";
+import TableData from "../../components/Table";
 import IconButton from "@mui/material/IconButton";
 import Dialog from "@mui/material/Dialog";
 import DialogContent from "@mui/material/DialogContent";
@@ -34,9 +30,6 @@ import DialogContentText from "@mui/material/DialogContentText";
 import DialogActions from "@mui/material/DialogActions";
 import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
-import Autocomplete from "@mui/material/Autocomplete";
-import Stack from "@mui/material/Stack";
-import SearchBar from "../../components/SearchBar";
 
 export default function Inventory() {
   const [open, setOpen] = React.useState(false);
@@ -55,6 +48,65 @@ export default function Inventory() {
   const [query, setQuery] = React.useState("");
 
   const { token } = useAuth();
+
+  const filterRows = [
+    {
+      id: "product_name",
+      label: "Product Name",
+      render: (row) => row.product_name,
+    },
+    { id: "product_id", label: "ID", render: (row) => row.product_id },
+    {
+      id: "product_size",
+      label: "Product Size",
+      render: (row) => row.product_size?.size_name ?? "-",
+    },
+    {
+      id: "size_price",
+      label: "Price",
+      render: (row) => row.product_size?.size_price ?? "-",
+    },
+    {
+      id: "top_picks",
+      label: "Top Picks",
+      render: (row) => (row.top_picks ? "Yes" : "No"),
+    },
+    {
+      id: "actions",
+      label: "Actions",
+      render: (row) => (
+        <Box sx={{ display: "flex", gap: 1 }}>
+          <IconButton size="large" onClick={() => setDeleteTarget(row)}>
+            {<DeleteIcon sx={{ color: "black" }} />}
+          </IconButton>
+          <Dialog
+            open={deleteTarget !== null}
+            keepMounted
+            onClose={() => setDeleteTarget(null)}
+          >
+            <DialogContent>
+              <DialogContentText>
+                Are you sure you want to delete this product? This action cannot
+                be undone.
+              </DialogContentText>
+            </DialogContent>
+            <DialogActions>
+              <Button onClick={() => setDeleteTarget(null)}>No</Button>
+              <Button
+                onClick={() => handleDeleteProduct(deleteTarget.product_id)}
+              >
+                Yes
+              </Button>
+            </DialogActions>
+          </Dialog>
+
+          <IconButton size="large" onClick={() => handleEditProduct(row)}>
+            {<EditIcon sx={{ color: "black" }} />}
+          </IconButton>
+        </Box>
+      ),
+    },
+  ];
 
   const handleSearchChange = (newQuery) => {
     setQuery(newQuery);
@@ -546,98 +598,15 @@ export default function Inventory() {
             All Products
           </Typography>
         </Box>
-
-        <Paper
-          elevation={0}
-          sx={{
-            mb: 2,
-          }}
-        >
-          <TableContainer sx={{ overflowX: "auto" }}>
-            <Table sx={{ minWidth: 650 }}>
-              <TableHead>
-                <TableRow>
-                  <TableCell>Product Name</TableCell>
-                  <TableCell>ID</TableCell>
-                  <TableCell>Size</TableCell>
-                  <TableCell>Price</TableCell>
-                  <TableCell>Top Picks</TableCell>
-                  <TableCell>Actions</TableCell>
-                </TableRow>
-              </TableHead>
-              <TableBody>
-                {product
-                  .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
-                  .map((p) => (
-                    <TableRow key={p.product_id}>
-                      <TableCell>{p.product_name}</TableCell>
-                      <TableCell>{p.product_id}</TableCell>
-                      <TableCell>{p.product_size?.size_name ?? "-"}</TableCell>
-                      <TableCell>{p.product_size?.size_price ?? "-"}</TableCell>
-                      <TableCell>{p.top_picks ? "Yes" : "No"}</TableCell>
-                      <TableCell sx={{ alignItems: "center" }}>
-                        <IconButton
-                          size="large"
-                          onClick={() => setDeleteTarget(p)}
-                        >
-                          {<DeleteIcon sx={{ color: "black" }} />}
-                        </IconButton>
-                        <Dialog
-                          open={deleteTarget !== null}
-                          keepMounted
-                          onClose={() => setDeleteTarget(null)}
-                        >
-                          <DialogContent>
-                            <DialogContentText>
-                              Are you sure you want to delete this product? This
-                              action cannot be undone.
-                            </DialogContentText>
-                          </DialogContent>
-                          <DialogActions>
-                            <Button onClick={() => setDeleteTarget(null)}>
-                              No
-                            </Button>
-                            <Button
-                              onClick={() =>
-                                handleDeleteProduct(deleteTarget.product_id)
-                              }
-                            >
-                              Yes
-                            </Button>
-                          </DialogActions>
-                        </Dialog>
-
-                        <IconButton
-                          size="large"
-                          onClick={() => handleEditProduct(p)}
-                        >
-                          {<EditIcon sx={{ color: "black" }} />}
-                        </IconButton>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-              </TableBody>
-            </Table>
-          </TableContainer>
-
-          <TablePagination
-            rowsPerPageOptions={[5, 10, 25]}
-            component="div"
-            count={product.length}
-            rowsPerPage={rowsPerPage}
-            page={page}
-            onPageChange={handleChangePage}
-            onRowsPerPageChange={handleChangeRowsPerPage}
-            sx={{
-              borderTop: "1px solid #eee",
-              ".MuiTablePagination-selectLabel, .MuiTablePagination-displayedRows":
-                {
-                  fontSize: "13px",
-                  color: "#777",
-                },
-            }}
-          />
-        </Paper>
+        <TableData
+          filteredProducts={product}
+          page={page}
+          columns={filterRows}
+          rowsPerPage={rowsPerPage}
+          handleChangePage={handleChangePage}
+          getRowId={(row) => row.product_id}
+          handleChangeRowsPerPage={handleChangeRowsPerPage}
+        />
       </Box>
     </>
   );

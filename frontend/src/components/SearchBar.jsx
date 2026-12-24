@@ -77,7 +77,6 @@ export default function SearchBar({ query, onSearchChange }) {
           </Toolbar>
         </AppBar>
       </Box>
-      ;
     </>
   );
 }
