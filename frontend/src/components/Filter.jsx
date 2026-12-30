@@ -16,7 +16,7 @@ export default function Filter({
   filterColumn,
   fromDate,
   toDate,
-  columns,
+  columns = [],
   onColumnChange,
   onFilterValueChange,
   onFromDateChange,
@@ -39,7 +39,7 @@ export default function Filter({
 
   const selectedColumn = columns.find(
     (column) => column.value === filterColumn,
-  );
+  ) || { type: "date" };
 
   return (
     <>
@@ -64,20 +64,23 @@ export default function Filter({
             minWidth: 260,
           }}
         >
-          <FormControl size="small" fullWidth>
-            <InputLabel>Column</InputLabel>
-            <Select
-              value={filterColumn}
-              label="Column"
-              onChange={onColumnChange}
-            >
-              {columns.map((column) => (
-                <MenuItem key={column.value} value={column.value}>
-                  {column.label}
-                </MenuItem>
-              ))}
-            </Select>
-          </FormControl>
+          {columns.length > 0 && (
+            <FormControl size="small" fullWidth>
+              <InputLabel>Column</InputLabel>
+              <Select
+                value={filterColumn}
+                label="Column"
+                onChange={onColumnChange}
+              >
+                {columns.map((column) => (
+                  <MenuItem key={column.value} value={column.value}>
+                    {column.label}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+          )}
+
           {selectedColumn.type === "select" ? (
             <FormControl size="small" fullWidth>
               <InputLabel>{selectedColumn.label}</InputLabel>
