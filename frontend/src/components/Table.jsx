@@ -7,6 +7,7 @@ import TableHead from "@mui/material/TableHead";
 import TablePagination from "@mui/material/TablePagination";
 import TableRow from "@mui/material/TableRow";
 import DataSkeleton from "./DataSkeleton";
+import TableSortLabel from "@mui/material/TableSortLabel";
 
 export default function TableData({
   filteredProducts,
@@ -18,9 +19,13 @@ export default function TableData({
   columns,
   getRowId,
   isLoading,
+  orderBy,
+  order,
+  handleRequestSort,
 }) {
   const activeData =
     (filteredProducts?.length > 0 ? filteredProducts : filteredOrders) || [];
+
   return (
     <>
       <Paper
@@ -33,11 +38,30 @@ export default function TableData({
           <Table sx={{ minWidth: 650 }}>
             <TableHead>
               <TableRow>
-                {columns.map((column) => (
-                  <TableCell key={column.id} value={column.id}>
-                    {column.label}
-                  </TableCell>
-                ))}
+                {columns.map((column) => {
+                  const isSortable =
+                    Boolean(handleRequestSort) && column.sortable === true;
+                  return (
+                    <TableCell
+                      key={column.id}
+                      sortDirection={
+                        isSortable && orderBy === column.id ? order : false
+                      }
+                    >
+                      {isSortable ? (
+                        <TableSortLabel
+                          active={orderBy === column.id}
+                          direction={orderBy === column.id ? order : "asc"}
+                          onClick={() => handleRequestSort(column.id)}
+                        >
+                          {column.label}
+                        </TableSortLabel>
+                      ) : (
+                        column.label
+                      )}
+                    </TableCell>
+                  );
+                })}
               </TableRow>
             </TableHead>
             <TableBody>

@@ -11,11 +11,12 @@ import Filter from "../../components/Filter";
 import TableData from "../../components/Table";
 import IconButton from "@mui/material/IconButton";
 import EditIcon from "@mui/icons-material/Edit";
+import { useSort } from "../../components/Sort";
 
 export default function AdminOrderPage() {
   const [page, setPage] = React.useState(0);
   const [rowsPerPage, setRowsPerPage] = React.useState(5);
-  const [order, setOrder] = React.useState([]);
+  const [orders, setOrders] = React.useState([]);
   const [editingOrder, setEditingOrder] = React.useState(null);
   const [filterColumn, setFilterColumn] = React.useState("order_status");
   const [filterValue, setFilterValue] = React.useState("");
@@ -55,43 +56,71 @@ export default function AdminOrderPage() {
       id: "product_name",
       label: "Product Name",
       render: (row) => row.product?.product_name,
+      sortable: true,
+      sortValue: (row) => row.product?.product_name ?? "",
     },
     {
       id: "product_size",
       label: "Product Size",
       render: (row) => row.product_size?.size_name ?? "-",
+      sortable: true,
+      sortValue: (row) => row.product_size?.size_name ?? "",
     },
     {
       id: "size_price",
       label: "Price",
       render: (row) => row.product_size?.size_price ?? "-",
+      sortable: true,
+      sortValue: (row) => row.product_size?.size_price ?? "",
     },
-    { id: "customer_name", label: "Name", render: (row) => row.customer_name },
+    {
+      id: "customer_name",
+      label: "Name",
+      render: (row) => row.customer_name,
+      sortable: true,
+      sortValue: (row) => row.customer_name ?? "",
+    },
     {
       id: "customer_number",
       label: "Number",
       render: (row) => row.customer_number,
+      sortable: true,
+      sortValue: (row) => row.customer_number ?? "",
     },
     {
       id: "quantity",
       label: "Quantity",
       render: (row) => row.quantity ?? 0,
+      sortable: true,
+      sortValue: (row) => row.quantity ?? 0,
     },
     {
       id: "total_amount",
       label: "Total",
       render: (row) => row.total_amount,
+      sortable: true,
+      sortValue: (row) => row.total_amount,
     },
-    { id: "order_status", label: "Status", render: (row) => row.order_status },
+    {
+      id: "order_status",
+      label: "Status",
+      render: (row) => row.order_status,
+      sortable: true,
+      sortValue: (row) => row.order_status,
+    },
     {
       id: "created_at",
       label: "Created At",
       render: (row) => formatDateOnly(row.created_at),
+      sortable: true,
+      sortValue: (row) => formatDateOnly(row.created_at),
     },
     {
       id: "updated_at",
       label: "Updated At",
       render: (row) => formatDateOnly(row.updated_at),
+      sortable: true,
+      sortValue: (row) => formatDateOnly(row.updated_at),
     },
     {
       id: "actions",
@@ -128,7 +157,7 @@ export default function AdminOrderPage() {
       const { data: products } = await axios.get(`${API_URL}/products`);
 
       setEditingOrder({
-        ...order,
+        ...orders,
         availableProductSizes: data.map((item) => item.product_size),
         availableProductNames: [
           ...new Set(products.map((item) => item.product_name)),
@@ -148,9 +177,9 @@ export default function AdminOrderPage() {
       );
 
       const savedOrder = response.data.order;
-      setOrder((prevOrders) =>
-        prevOrders.map((order) =>
-          order.order_id === savedOrder.order_id ? savedOrder : order,
+      setOrders((prevOrders) =>
+        prevOrders.map((orders) =>
+          orders.order_id === savedOrder.order_id ? savedOrder : orders,
         ),
       );
       setEditingOrder(null);
@@ -184,7 +213,7 @@ export default function AdminOrderPage() {
     return new Date(dateString).toISOString().split("T")[0];
   };
 
-  const filteredOrders = order.filter((item) => {
+  const filteredOrders = orders.filter((item) => {
     const searchLower = query.toLowerCase().trim();
     const matchesSearch =
       !searchLower ||
@@ -209,6 +238,11 @@ export default function AdminOrderPage() {
     return true;
   });
 
+  const { order, orderBy, sortedData, handleRequestSort } = useSort(
+    filteredOrders,
+    filterRows,
+  );
+
   React.useEffect(() => {
     async function fetchOrder() {
       setIsLoading(true);
@@ -217,7 +251,7 @@ export default function AdminOrderPage() {
         const response = await axios.get(`${API_URL}/getOrder`, {
           headers: { Authorization: `Bearer ${token}` },
         });
-        setOrder(response.data.order);
+        setOrders(response.data.order);
       } catch (error) {
         console.error("Failed to fetch orders: ", error);
       } finally {
@@ -286,14 +320,14 @@ export default function AdminOrderPage() {
             onColumnChange={handleColumnChange}
             onFilterValueChange={handleFilterValueChange}
             onClearFilter={handleClearFilter}
-            fromDtae={fromDate}
+            fromDate={fromDate}
             toDate={toDate}
             onFromDateChange={(e) => setFromDate(e.target.value)}
             onToDateChange={(e) => setToDate(e.target.value)}
           />
         </Box>
         <TableData
-          filteredOrders={filteredOrders}
+          filteredOrders={sortedData}
           page={page}
           columns={filterRows}
           rowsPerPage={rowsPerPage}
@@ -301,6 +335,9 @@ export default function AdminOrderPage() {
           getRowId={(row) => row.order_id}
           handleChangeRowsPerPage={handleChangeRowsPerPage}
           isLoading={isLoading}
+          order={order}
+          orderBy={orderBy}
+          handleRequestSort={handleRequestSort}
         />
 
         {editingOrder && (

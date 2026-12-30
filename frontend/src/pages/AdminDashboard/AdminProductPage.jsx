@@ -30,6 +30,7 @@ import DialogContentText from "@mui/material/DialogContentText";
 import DialogActions from "@mui/material/DialogActions";
 import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
+import { useSort } from "../../components/Sort";
 
 export default function Inventory() {
   const [open, setOpen] = React.useState(false);
@@ -54,22 +55,36 @@ export default function Inventory() {
       id: "product_name",
       label: "Product Name",
       render: (row) => row.product_name,
+      sortable: true,
+      sortValue: (row) => row.product_name ?? "",
     },
-    { id: "product_id", label: "ID", render: (row) => row.product_id },
+    {
+      id: "product_id",
+      label: "ID",
+      render: (row) => row.product_id,
+      sortable: true,
+      sortValue: (row) => row.product_id,
+    },
     {
       id: "product_size",
       label: "Product Size",
       render: (row) => row.product_size?.size_name ?? "-",
+      sortable: true,
+      sortValue: (row) => row.product_size?.size_name ?? "-",
     },
     {
       id: "size_price",
       label: "Price",
       render: (row) => row.product_size?.size_price ?? "-",
+      sortable: true,
+      sortValue: (row) => row.product_size?.size_price ?? "-",
     },
     {
       id: "top_picks",
       label: "Top Picks",
       render: (row) => (row.top_picks ? "Yes" : "No"),
+      sortable: true,
+      sortValue: (row) => (row.top_picks ? "Yes" : "No"),
     },
     {
       id: "actions",
@@ -272,6 +287,11 @@ export default function Inventory() {
     setValue("Yes");
     setError({});
   };
+
+  const { order, orderBy, sortedData, handleRequestSort } = useSort(
+    product,
+    filterRows,
+  );
 
   React.useEffect(() => {
     async function fetchProduct() {
@@ -599,13 +619,16 @@ export default function Inventory() {
           </Typography>
         </Box>
         <TableData
-          filteredProducts={product}
+          filteredProducts={sortedData}
           page={page}
           columns={filterRows}
           rowsPerPage={rowsPerPage}
           handleChangePage={handleChangePage}
           getRowId={(row) => row.product_id}
           handleChangeRowsPerPage={handleChangeRowsPerPage}
+          order={order}
+          orderBy={orderBy}
+          handleRequestSort={handleRequestSort}
         />
       </Box>
     </>

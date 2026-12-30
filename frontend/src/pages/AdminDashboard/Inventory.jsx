@@ -23,6 +23,8 @@ import DialogActions from "@mui/material/DialogActions";
 import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
 import TableData from "../../components/Table";
+import { useSearchParams } from "react-router-dom";
+import { useSort } from "../../components/Sort";
 
 export default function AdminProductPage() {
   const { token } = useAuth();
@@ -42,6 +44,9 @@ export default function AdminProductPage() {
   const [selectedProduct, setSelectedProduct] = React.useState(null);
   const [actionType, setActionType] = React.useState("add");
   const [isLoading, setIsLoading] = React.useState(true);
+
+  const [searchParams] = useSearchParams();
+  const showLowStock = searchParams.get("lowStock") === "true";
 
   const filterColumns = [
     {
@@ -73,27 +78,42 @@ export default function AdminProductPage() {
       id: "product_name",
       label: "Product Name",
       render: (row) => row.product_name,
+      sortable: true,
+      sortValue: (row) => row.product_name,
     },
-    { id: "product_id", label: "ID", render: (row) => row.product_id },
+    {
+      id: "product_id",
+      label: "ID",
+      render: (row) => row.product_id,
+      sortable: true,
+    },
     {
       id: "product_size",
       label: "Product Size",
       render: (row) => row.product_size?.size_name ?? "-",
+      sortable: true,
+      sortValue: (row) => row.product_size?.size_name ?? "",
     },
     {
       id: "size_price",
       label: "Price",
       render: (row) => row.product_size?.size_price ?? "-",
+      sortable: true,
+      sortValue: (row) => row.product_quantity?.quantity ?? 0,
     },
     {
       id: "quantity",
       label: "Quantity",
+      sortable: true,
       render: (row) => row.product_quantity?.quantity ?? 0,
+      sortValue: (row) => row.product_quantity?.quantity ?? 0,
     },
     {
       id: "top_picks",
       label: "Top Picks",
       render: (row) => (row.top_picks ? "Yes" : "No"),
+      sortable: true,
+      sortValue: (row) => (row.top_picks ? "Yes" : "No"),
     },
     {
       id: "actions",
@@ -167,6 +187,9 @@ export default function AdminProductPage() {
 
     if (!matchesSearch) return false;
 
+    const quantity = Number(item.product_quantity?.quantity ?? 0);
+    if (showLowStock && !(quantity <= 10)) return false;
+
     if (!filterValue) return true;
 
     if (filterColumn === "size_name") {
@@ -192,6 +215,11 @@ export default function AdminProductPage() {
     }
     return true;
   });
+
+  const { order, orderBy, sortedData, handleRequestSort } = useSort(
+    filteredProducts,
+    filterRows,
+  );
 
   const handleClose = () => {
     setOpen(false);
@@ -525,7 +553,7 @@ export default function AdminProductPage() {
           />
         </Box>
         <TableData
-          filteredProducts={filteredProducts}
+          filteredProducts={sortedData}
           page={page}
           columns={filterRows}
           rowsPerPage={rowsPerPage}
@@ -533,6 +561,9 @@ export default function AdminProductPage() {
           getRowId={(row) => row.product_id}
           handleChangeRowsPerPage={handleChangeRowsPerPage}
           isLoading={isLoading}
+          order={order}
+          orderBy={orderBy}
+          handleRequestSort={handleRequestSort}
         />
       </Box>
     </>
